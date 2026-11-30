@@ -59,14 +59,17 @@
         <dependency>
             <groupId>io.kestros.cms</groupId>
             <artifactId>kestros-component-types-api</artifactId>
+            <version>[0.1.0,0.1.99]</version>
         </dependency>
         <dependency>
             <groupId>io.kestros.cms</groupId>
             <artifactId>kestros-site-building-api</artifactId>
+            <version>[0.1.0,0.1.99]</version>
         </dependency>
         <dependency>
             <groupId>io.kestros.cms</groupId>
             <artifactId>kestros-ui-frameworks-api</artifactId>
+            <version>[0.1.0,0.1.99]</version>
         </dependency>
         <!-- Test libraries, compile-scoped because the reusable base classes are in src/main. -->
         <dependency>
