@@ -29,9 +29,15 @@ import io.kestros.cms.uiframeworks.api.exceptions.ThemeRetrievalException;
 import io.kestros.cms.uiframeworks.api.exceptions.UiFrameworkRetrievalException;
 import io.kestros.cms.uiframeworks.api.models.UiFramework;
 import io.kestros.commons.structuredslingmodels.exceptions.ResourceNotFoundException;
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.slf4j.Logger;
 
@@ -74,7 +80,9 @@ final class CardListSupport {
    * than at the throw; the cause is attached, so nothing is lost.
    *
    * @param dataSource Data source the cards will be built from.
-   * @return The failure that stops every card being built, or null when the prerequisites hold.
+   * @return The failure that stops every card being built - the page has no resolvable UI
+   *         framework, or its theme or UI framework cannot be read - or null when the
+   *         prerequisites hold.
    */
   @Nullable
   static IllegalStateException componentPrerequisiteFailure(
@@ -84,17 +92,16 @@ final class CardListSupport {
     final List<ComponentVariation> variations = dataSource.getElementVariations("cardVariations",
             KestrosCard.RESOURCE_TYPE);
     final String layout = dataSource.getLayout("card");
-    final UiFramework uiFramework;
+    UiFramework uiFramework = null;
+    Exception lookupFailure = null;
     try {
       uiFramework = dataSource.getUiFramework();
     } catch (final ResourceNotFoundException | InvalidThemeException | ThemeRetrievalException
             | UiFrameworkRetrievalException e) {
-      return new IllegalStateException(String.format(
-              "Card list at %s cannot build any card: its page's theme cannot be read.",
-              LogUtils.forLog(parentPath)), e);
+      lookupFailure = e;
     }
-    return uiFrameworkMissingFailure(uiFramework, parentPath, resourceResolver != null,
-            variations.size(), layout);
+    return uiFrameworkMissingFailure(uiFramework, lookupFailure, parentPath,
+            resourceResolver != null, variations.size(), layout);
   }
 
   /**
@@ -108,17 +115,19 @@ final class CardListSupport {
    * guard for a caller who breaks it.
    *
    * @param uiFramework UI framework the page resolved to, if any.
+   * @param lookupFailure Failure the UI framework lookup threw, if it threw.
    * @param parentPath Path of the card list component.
    * @param hasResourceResolver Whether the data source produced a resource resolver.
    * @param variationCount Number of card variations the data source produced.
    * @param layout Card layout the data source produced.
-   * @return The failure to raise, or null when there is a UI framework.
+   * @return The failure to raise, with the lookup failure as its cause, or null when there is a UI
+   *         framework.
    */
   @Nullable
   private static IllegalStateException uiFrameworkMissingFailure(
-          @Nullable final UiFramework uiFramework, @Nullable final String parentPath,
-          final boolean hasResourceResolver, final int variationCount,
-          @Nullable final String layout) {
+          @Nullable final UiFramework uiFramework, @Nullable final Exception lookupFailure,
+          @Nullable final String parentPath, final boolean hasResourceResolver,
+          final int variationCount, @Nullable final String layout) {
     if (uiFramework != null) {
       return null;
     }
@@ -126,7 +135,7 @@ final class CardListSupport {
             "Card list at %s cannot build any card: its page resolves to no UI framework. "
                     + "hasResourceResolver=%s, cardVariations=%s, cardLayout=%s.",
             LogUtils.forLog(parentPath), hasResourceResolver, variationCount,
-            LogUtils.forLog(layout)));
+            LogUtils.forLog(layout)), lookupFailure);
   }
 
   /**
@@ -217,6 +226,109 @@ final class CardListSupport {
   private static void warnCard(@Nonnull final Logger log, @Nonnull final String template,
           @Nonnull final Object... arguments) {
     log.warn(template, arguments);
+  }
+
+  /**
+   * Orders a card list's pages by its authored {@code sortBy}, leaving out any page whose sort key
+   * cannot be read.
+   *
+   * <p>Each key is read once, before sorting, so a page that throws is dropped and logged here
+   * rather than escaping the comparator and blanking the whole list. The sort is stable, so pages
+   * with equal keys keep the order they came in.
+   *
+   * @param log Logger of the data source doing the sorting.
+   * @param pages Pages to sort, in their natural order.
+   * @param sortBy {@code name}, {@code createdDate}, {@code lastModified}, empty for no sort, or
+   *         anything else for title.
+   * @param dataSourcePath Path of the card list component.
+   * @return The pages whose sort key could be read, in sort order.
+   */
+  @Nonnull
+  static List<BaseContentPage> sortPages(@Nonnull final Logger log,
+          @Nonnull final List<BaseContentPage> pages, @Nonnull final String sortBy,
+          @Nullable final String dataSourcePath) {
+    switch (sortBy) {
+      case "":
+        return new ArrayList<>(pages);
+      case "createdDate":
+        return sortByKey(log, pages, CardListSupport::createdKey, dataSourcePath);
+      case "lastModified":
+        return sortByKey(log, pages, CardListSupport::modifiedKey, dataSourcePath);
+      case "name":
+        return sortByKey(log, pages, CardListSupport::nameKey, dataSourcePath);
+      default:
+        return sortByKey(log, pages, CardListSupport::titleKey, dataSourcePath);
+    }
+  }
+
+  @Nonnull
+  private static <K extends Comparable<K>> List<BaseContentPage> sortByKey(
+          @Nonnull final Logger log, @Nonnull final List<BaseContentPage> pages,
+          @Nonnull final Function<BaseContentPage, K> sortKey,
+          @Nullable final String dataSourcePath) {
+    final List<Map.Entry<K, BaseContentPage>> keyed = new ArrayList<>(pages.size());
+    for (final BaseContentPage page : pages) {
+      try {
+        keyed.add(new AbstractMap.SimpleImmutableEntry<>(sortKey.apply(page), page));
+      } catch (final RuntimeException e) {
+        logSkippedCard(log, page, dataSourcePath, e);
+      }
+    }
+    keyed.sort(Map.Entry.comparingByKey());
+    final List<BaseContentPage> sorted = new ArrayList<>(keyed.size());
+    for (final Map.Entry<K, BaseContentPage> entry : keyed) {
+      sorted.add(entry.getValue());
+    }
+    return sorted;
+  }
+
+  @Nonnull
+  private static Long createdKey(@Nonnull final BaseContentPage page) {
+    return dateKey(page, "jcr:created");
+  }
+
+  @Nonnull
+  private static Long modifiedKey(@Nonnull final BaseContentPage page) {
+    return dateKey(page, "jcr:lastModified");
+  }
+
+  @Nonnull
+  private static String nameKey(@Nonnull final BaseContentPage page) {
+    return emptyIfNull(page.getName());
+  }
+
+  @Nonnull
+  private static Long dateKey(@Nonnull final BaseContentPage page,
+          @Nonnull final String property) {
+    final Resource content = page.getResource().getChild("jcr:content");
+    final Calendar date = content != null ? content.getValueMap().get(property, Calendar.class)
+                                          : null;
+    return date != null ? date.getTimeInMillis() : 0L;
+  }
+
+  @Nonnull
+  private static String titleKey(@Nonnull final BaseContentPage page) {
+    return titleOrName(page.getDisplayTitle(), page);
+  }
+
+  /**
+   * The title when there is one, else the page name. The title arrives as a parameter because
+   * {@code getDisplayTitle()} is annotated {@code @Nonnull}, so a null check written where it is
+   * read reads as dead code; the fallback stays for a page that breaks that contract.
+   *
+   * @param title Display title the page returned.
+   * @param page Page being sorted.
+   * @return The sort key.
+   */
+  @Nonnull
+  private static String titleOrName(@Nullable final String title,
+          @Nonnull final BaseContentPage page) {
+    return title != null ? title : emptyIfNull(page.getName());
+  }
+
+  @Nonnull
+  private static String emptyIfNull(@Nullable final String value) {
+    return value != null ? value : "";
   }
 
   @Nullable

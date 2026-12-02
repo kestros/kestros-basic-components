@@ -1,5 +1,6 @@
 package io.kestros.cms.components.basic.core.content.card;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.kestros.cms.assets.api.exceptions.AssetRetrievalException;
 import io.kestros.cms.assets.api.models.Asset;
 import io.kestros.cms.assets.api.services.AssetRetrievalService;
@@ -26,6 +27,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@SuppressFBWarnings(value = "SPP_FIELD_COULD_BE_STATIC",
+        justification = "Raised for the fields imagePath and layout, which are never assigned or "
+                + "read. Clearing it means deleting them, which a cleanup card does not do "
+                + "(D-CMS-040); fb-contrib reports it per class, so it cannot sit on the fields. "
+                + "Removal is filed as a follow-up.")
 public class KestrosCardImpl extends BaseContainerSyntheticResource implements KestrosCard {
 
   private static final Logger LOG = LoggerFactory.getLogger(KestrosCardImpl.class);

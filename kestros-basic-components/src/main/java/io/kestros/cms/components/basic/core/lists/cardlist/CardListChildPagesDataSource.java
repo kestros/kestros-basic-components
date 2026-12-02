@@ -10,7 +10,6 @@ import io.kestros.cms.sitebuilding.api.models.BaseContentPage;
 import io.kestros.commons.structuredslingmodels.exceptions.NoValidAncestorException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -95,32 +94,17 @@ public class CardListChildPagesDataSource extends BaseContainerSlingModelDataSou
       limit = 0;
     }
 
-    if (!sortBy.isEmpty()) {
-      switch (sortBy) {
-        case "createdDate":
-          pages.sort(byCreatedTime());
-          break;
-        case "lastModified":
-          pages.sort(byModifiedTime());
-          break;
-        case "name":
-          pages.sort(Comparator.comparing(BaseContentPage::getName));
-          break;
-        default:
-          pages.sort(Comparator.comparing(BaseContentPage::getDisplayTitle));
-          break;
-      }
-    }
-
+    pages = CardListSupport.sortPages(LOG, pages, sortBy, getResource().getPath());
     if (reverse) {
       Collections.reverse(pages);
     }
-    if (limit > 0 && pages.size() > limit) {
-      pages = pages.subList(0, limit);
-    }
 
+    // The limit counts cards that render, so a page dropped below does not cost the list a slot.
     List<KestrosCard> cards = new ArrayList<>(pages.size());
     for (BaseContentPage page : pages) {
+      if (limit > 0 && cards.size() >= limit) {
+        break;
+      }
       try {
         cards.add(
             new KestrosCardImpl(page,
