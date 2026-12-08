@@ -2,7 +2,7 @@
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Accordion Panel",
   "jcr:description": "",
-  "componentGroup": "Accordion Components",
+  "componentGroup": "Layout Components",
   "parentOnly": true,
   "sling:resourceSuperType": "kestros/commons/components/content-area",
   "container": true,
