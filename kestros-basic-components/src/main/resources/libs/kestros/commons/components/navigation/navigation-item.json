@@ -3,6 +3,7 @@
   "jcr:title": "Navigation Item",
   "jcr:description": "",
   "componentGroup": "Navigation Components",
+  "parentOnly": true,
   "sling:resourceSuperType": "kestros/commons/components/content-area",
   "editable": true,
   "container": false,
