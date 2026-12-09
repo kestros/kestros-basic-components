@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Container",
-  "jcr:description": "",
+  "jcr:description": "Groups child components inside one wrapping element.",
   "componentGroup": "Layout Components",
   "sling:resourceSuperType": "kestros/commons/components/content-area",
   "container": true,

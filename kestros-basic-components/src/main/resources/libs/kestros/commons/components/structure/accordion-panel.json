@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Accordion Panel",
-  "jcr:description": "",
+  "jcr:description": "A single expandable panel within an accordion, with a title and its own content.",
   "componentGroup": "Layout Components",
   "parentOnly": true,
   "sling:resourceSuperType": "kestros/commons/components/content-area",
