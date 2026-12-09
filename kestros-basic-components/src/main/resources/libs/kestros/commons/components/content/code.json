@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Code",
-  "jcr:description": "Displays a block of preformatted code.",
+  "jcr:description": "Code shown exactly as typed, in a fixed-width font.",
   "componentGroup": "Content Components",
   "sling:resourceSuperType": "kestros/commons/components/kestros-parent",
   "fontAwesomeIcon": "fa fa-code"

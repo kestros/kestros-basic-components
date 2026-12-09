@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Top Navigation",
-  "jcr:description": "Navigation bar for the top of a page, with an optional logo and navigation links.",
+  "jcr:description": "Top-of-page bar of links, with an optional logo.",
   "componentGroup": "Navigation Components",
   "sling:resourceSuperType": "kestros/commons/components/content-area",
   "editable": true,
