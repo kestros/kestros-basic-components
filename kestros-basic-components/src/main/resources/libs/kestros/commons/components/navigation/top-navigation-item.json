@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Top Navigation Item",
-  "jcr:description": "A single link within a top navigation bar, with optional sub-links.",
+  "jcr:description": "A single link within a top navigation bar.",
   "componentGroup": "Navigation Components",
   "parentOnly": true,
   "sling:resourceSuperType": "kestros/commons/components/content-area",
