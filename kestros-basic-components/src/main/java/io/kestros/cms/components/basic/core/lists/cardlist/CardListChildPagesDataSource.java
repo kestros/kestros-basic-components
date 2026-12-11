@@ -1,10 +1,7 @@
 package io.kestros.cms.components.basic.core.lists.cardlist;
 
 import io.kestros.cms.assets.api.services.AssetRetrievalService;
-import io.kestros.cms.components.basic.api.content.KestrosButton;
-import io.kestros.cms.components.basic.api.content.KestrosButtonGroup;
 import io.kestros.cms.components.basic.api.content.KestrosCard;
-import io.kestros.cms.components.basic.api.content.KestrosImage;
 import io.kestros.cms.components.basic.api.lists.KestrosCardList;
 import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
 import io.kestros.cms.components.basic.core.content.card.KestrosCardImpl;
@@ -36,21 +33,30 @@ public class CardListChildPagesDataSource extends BaseContainerSlingModelDataSou
 
   private BaseContentPage rootPage;
 
+  /**
+   * Page whose children are rendered as cards.
+   *
+   * @return The configured pagesPath as a page, else the containing page, or null when neither
+   *     resolves.
+   */
+  @Nullable
   BaseContentPage getRootPage() {
     if (rootPage == null) {
       String pagesPath = getResource().getValueMap().get("pagesPath", String.class);
       if (pagesPath != null) {
         Resource pageResource = getResourceResolver().getResource(pagesPath);
         if (pageResource != null) {
-          try {
-            rootPage = pageResource.adaptTo(BaseContentPage.class);
-          } catch (Exception e) {
-            return null;
-          }
+          rootPage = pageResource.adaptTo(BaseContentPage.class);
         }
       } else {
+        // adaptTo returns null for a resource with no BaseComponent adapter; dereferencing it
+        // threw NullPointerException out of a method every caller treats as returning null.
+        BaseComponent component = getResource().adaptTo(BaseComponent.class);
+        if (component == null) {
+          return null;
+        }
         try {
-          rootPage = getResource().adaptTo(BaseComponent.class).getContainingPage();
+          rootPage = component.getContainingPage();
         } catch (NoValidAncestorException e) {
           return null;
         }
@@ -71,12 +77,17 @@ public class CardListChildPagesDataSource extends BaseContainerSlingModelDataSou
     if (root == null) {
       return new ArrayList<>();
     }
-    CardListSupport.requireComponentPrerequisites(this);
+    // Every card in this list shares these prerequisites, so a failure among them belongs to the
+    // whole component and must surface rather than render an empty list.
+    IllegalStateException prerequisiteFailure = CardListSupport.componentPrerequisiteFailure(this);
+    if (prerequisiteFailure != null) {
+      throw prerequisiteFailure;
+    }
     List<BaseContentPage> pages = new ArrayList<>(root.getChildPages());
 
     String sortBy = getResource().getValueMap().get("sortBy", "");
-    boolean reverse = getResource().getValueMap().get("reverse", false);
-    int limit = 0;
+    boolean reverse = getResource().getValueMap().get("reverse", Boolean.FALSE);
+    int limit;
     try {
       limit = Integer.parseInt(getResource().getValueMap().get("limit", "0"));
     } catch (NumberFormatException e) {
@@ -89,7 +100,7 @@ public class CardListChildPagesDataSource extends BaseContainerSlingModelDataSou
     }
 
     // The limit counts cards that render, so a page dropped below does not cost the list a slot.
-    List<KestrosCard> cards = new ArrayList<>();
+    List<KestrosCard> cards = new ArrayList<>(pages.size());
     for (BaseContentPage page : pages) {
       if (limit > 0 && cards.size() >= limit) {
         break;
@@ -100,15 +111,6 @@ public class CardListChildPagesDataSource extends BaseContainerSlingModelDataSou
                 getReadMoreText(),
                 this,
                 "card",
-//                getElementVariations("titleVariations", KestrosImage.RESOURCE_TYPE),
-//                getLayout("title"),
-//                getElementVariations("imageVariations", KestrosImage.RESOURCE_TYPE),
-//                getLayout("image"),
-//                getElementVariations("buttonGroupVariations", KestrosButtonGroup.RESOURCE_TYPE),
-//                getLayout("buttonGroupLayout"),
-//                getElementVariations("buttonVariations", KestrosButton.RESOURCE_TYPE),
-//                getLayout("button"),
-//                null,
                 page.getName(),
                 assetRetrievalService));
       } catch (Exception e) {
@@ -117,7 +119,7 @@ public class CardListChildPagesDataSource extends BaseContainerSlingModelDataSou
         CardListSupport.logSkippedCard(LOG, page, getResource().getPath(), e);
       }
     }
-    return new ArrayList<>(cards);
+    return cards;
   }
 
 }
