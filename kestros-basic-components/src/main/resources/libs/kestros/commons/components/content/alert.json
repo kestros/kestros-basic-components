@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Alert",
-  "jcr:description": "Displays various levels of alert messages.",
+  "jcr:description": "A box for a warning or tip.",
   "componentGroup": "Content Components",
   "sling:resourceSuperType": "kestros/commons/components/kestros-parent",
   "fontAwesomeIcon": "fas fa-exclamation-triangle",
