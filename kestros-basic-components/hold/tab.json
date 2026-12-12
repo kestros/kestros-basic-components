@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Tab",
-  "jcr:description": "One tab.",
+  "jcr:description": "",
   "componentGroup": "Tab Components",
   "sling:resourceSuperType": "kestros/commons/components/kestros-parent",
   "editable": true,

@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Tabs",
-  "jcr:description": "Content in tabs.",
+  "jcr:description": "",
   "componentGroup": "Layout Components",
   "sling:resourceSuperType": "kestros/commons/components/content-area",
   "editable": true,
