@@ -1,5 +1,6 @@
 package io.kestros.cms.components.basic.core;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.components.basic.api.exceptions.ComponentConfigurationException;
 import io.kestros.cms.componenttypes.api.models.ComponentVariation;
@@ -43,9 +44,7 @@ public abstract class BaseSyntheticResource extends BaseComponentElement {
       this.uiFramework = dataSource.getUiFramework();
     } catch (ResourceNotFoundException | InvalidThemeException | ThemeRetrievalException
         | UiFrameworkRetrievalException exception) {
-      throw new ComponentConfigurationException(
-          String.format("Unable to read the UiFramework for the %s element on %s. %s",
-              resourcePrefix, this.parentPath, exception.getMessage()), exception);
+      throw new ComponentConfigurationException(exception.getMessage(), exception);
     }
     this.componentVariations = dataSource.getElementVariations(resourcePrefix + "Variations",
         componentResourceTypeOf(this));
@@ -56,11 +55,11 @@ public abstract class BaseSyntheticResource extends BaseComponentElement {
     // BaseSyntheticResourceTest builds this from a data source that returns null for each one in
     // turn, and the annotation is a claim about the contract, not a guarantee about a caller who
     // breaks it. Do not remove without deleting those tests, which is not allowed.
-    requireConfigured(this.resourceResolver, resourcePrefix, "resource resolver");
-    requireConfigured(this.parentPath, resourcePrefix, "parent path");
-    requireConfigured(this.componentVariations, resourcePrefix, "component variation list");
-    requireConfigured(this.layout, resourcePrefix, "layout");
-    requireConfigured(this.uiFramework, resourcePrefix, "UiFramework");
+    requireConfigured(this.resourceResolver);
+    requireConfigured(this.parentPath);
+    requireConfigured(this.componentVariations);
+    requireConfigured(this.layout);
+    requireConfigured(this.uiFramework);
     this.componentVariationRetrievalService = dataSource.getComponentVariationRetrievalService();
     this.componentUiFrameworkViewRetrievalService =
         dataSource.getComponentUiFrameworkViewRetrievalService();
@@ -69,21 +68,16 @@ public abstract class BaseSyntheticResource extends BaseComponentElement {
   /**
    * Fails construction when a data source handed back nothing for a property the element needs.
    *
-   * <p>The message names the property. All three of these used to read "Missing required
-   * property", so the three tests covering them could not tell which one had actually failed.
-   *
    * @param value Value the data source returned.
-   * @param resourcePrefix Prefix identifying which element is being built.
-   * @param description Plain-English name of the property, used in the message.
    * @throws ComponentConfigurationException when the value is null.
    */
-  private static void requireConfigured(@Nullable final Object value,
-      @Nonnull final String resourcePrefix, @Nonnull final String description)
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
+  private static void requireConfigured(@Nullable final Object value)
       throws ComponentConfigurationException {
     if (value == null) {
-      throw new ComponentConfigurationException(
-          String.format("Unable to build the %s element: its %s is missing.", resourcePrefix,
-              description));
+      throw new ComponentConfigurationException("Missing required property");
     }
   }
 

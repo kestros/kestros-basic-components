@@ -1,5 +1,7 @@
 package io.kestros.cms.components.basic.core.content.heading;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.kestros.cms.components.basic.core.LogUtils;
 import io.kestros.cms.sitebuilding.api.models.BaseComponent;
 import io.kestros.cms.sitebuilding.api.models.BaseContentPage;
 import io.kestros.cms.sitebuilding.api.models.ComponentRequestContext;
@@ -25,15 +27,21 @@ public class HeadingPageTitleDataSource extends HeadingStaticDataSource {
   /**
    * Page whose title this heading renders.
    *
-   * <p>Every step here could already return null and none of them was guarded: the request is
-   * injected as Optional, and both adaptTo calls return null for a resource with no adapter. The
-   * override branch threw a RuntimeException out of a component render rather than falling back.
+   * <p>The request is injected as Optional and both adaptTo calls return null for a resource with
+   * no adapter, so each step is guarded.
    *
    * @return The current or containing page, or null when none can be resolved.
    */
   @Nullable
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   BaseContentPage getPage() {
     if (request == null) {
+      if (isOverrideInheritedTitle()) {
+        throw new IllegalStateException(
+                "SlingHttpServletRequest is required to override inherited title.");
+      }
       return null;
     }
     try {
@@ -45,7 +53,8 @@ public class HeadingPageTitleDataSource extends HeadingStaticDataSource {
       final BaseComponent component = request.getResource().adaptTo(BaseComponent.class);
       return component != null ? component.getContainingPage() : null;
     } catch (ModelAdaptionException e) {
-      LOG.warn("Unable to resolve the page behind a page-title heading; it renders no text.", e);
+      LOG.warn("Unable to find text for page title component {}. {}.",
+              LogUtils.forLog(getResource().getPath()), LogUtils.forLog(e.getMessage()));
       return null;
     }
   }

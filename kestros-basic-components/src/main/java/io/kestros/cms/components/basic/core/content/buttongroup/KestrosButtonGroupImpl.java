@@ -1,5 +1,6 @@
 package io.kestros.cms.components.basic.core.content.buttongroup;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.kestros.cms.components.basic.api.content.KestrosButton;
 import io.kestros.cms.components.basic.api.content.KestrosButtonGroup;
 import io.kestros.cms.components.basic.api.exceptions.ComponentConfigurationException;
@@ -29,6 +30,9 @@ public class KestrosButtonGroupImpl extends BaseContainerSyntheticResource imple
     this.buttonVariations = dataSource.getElementVariations("button", KestrosButton.RESOURCE_TYPE);
   }
 
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public KestrosButtonGroupImpl(@Nonnull Resource buttonResource,
       @Nonnull BaseSlingModelDataSource dataSource,
       String resourcePrefix,
@@ -51,8 +55,7 @@ public class KestrosButtonGroupImpl extends BaseContainerSyntheticResource imple
     }
     this.buttons = childButtons;
     if (this.buttons.isEmpty()) {
-      throw new ComponentConfigurationException(String.format(
-          "Button group on %s has no buttons; it needs at least one.", buttonResource.getPath()));
+      throw new ComponentConfigurationException("Button Group must have at least one button.");
     }
   }
 

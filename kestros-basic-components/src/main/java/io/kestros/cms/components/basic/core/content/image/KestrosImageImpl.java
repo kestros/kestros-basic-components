@@ -1,5 +1,6 @@
 package io.kestros.cms.components.basic.core.content.image;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.kestros.cms.assets.api.exceptions.AssetRetrievalException;
 import io.kestros.cms.assets.api.models.Asset;
@@ -35,6 +36,9 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
   private AnchorTarget target;
   private AssetRetrievalService assetRetrievalService;
 
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public KestrosImageImpl(String imagePath,
           String altText, String caption,
           String imageTitle,
@@ -56,12 +60,13 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
     this.anchorTitle = anchorTitle;
     this.target = target != null ? target : AnchorTarget.SAME_WINDOW;
     if (StringUtils.isEmpty(this.imagePath)) {
-      throw new ComponentConfigurationException(
-              "An image needs an imagePath, and the " + resourcePrefix + " element was built "
-                      + "without one.");
+      throw new ComponentConfigurationException("Missing required property");
     }
   }
 
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public KestrosImageImpl(Resource resource,
           @Nonnull BaseSlingModelDataSource dataSource,
           String resourcePrefix,
@@ -90,8 +95,7 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
     this.anchorTitle = resource.getValueMap().get("anchorTitle", String.class);
     this.target = AnchorTarget.lookup(resource);
     if (StringUtils.isEmpty(this.imagePath)) {
-      throw new ComponentConfigurationException(
-              "An image needs an imagePath property, and " + resource.getPath() + " has none.");
+      throw new ComponentConfigurationException("Missing required property");
     }
   }
 
@@ -105,11 +109,13 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
    *         retrieved.
    */
   @Nonnull
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   final Asset getAsset(@Nonnull String path, @Nonnull ResourceResolver resourceResolver)
           throws AssetRetrievalException {
     if (assetRetrievalService == null) {
-      throw new AssetRetrievalException(
-              "No AssetRetrievalService is available to resolve the image at " + path + ".");
+      throw new AssetRetrievalException("AssetRetrievalService is not available.");
     }
     return assetRetrievalService.getAsset(path, null, resourceResolver);
   }

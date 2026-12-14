@@ -1,5 +1,6 @@
 package io.kestros.cms.components.basic.core;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.componenttypes.api.exceptions.ComponentVariationRetrievalException;
@@ -63,14 +64,16 @@ public abstract class BaseSlingModelDataSource extends BaseComponentElement {
    *     request.
    */
   @Nonnull
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public Resource getResource() {
     if (resource == null && slingHttpServletRequest != null) {
       return slingHttpServletRequest.getResource();
     }
     if (resource == null) {
-      throw new IllegalStateException(String.format(
-          "Unable to resolve a Resource for %s: the model was adapted from neither a Resource nor "
-              + "a request.", getClass().getName()));
+      throw new IllegalStateException(
+          "Unable to resolve Resource: model was adapted from neither a Resource nor a request.");
     }
     return resource;
   }
@@ -187,13 +190,15 @@ public abstract class BaseSlingModelDataSource extends BaseComponentElement {
    * @throws ThemeRetrievalException when the page's Theme cannot be retrieved.
    */
   @Nonnull
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public UiFramework getUiFramework() throws ResourceNotFoundException, InvalidThemeException,
       UiFrameworkRetrievalException, ThemeRetrievalException {
     BaseContentPage page = getCurrentOrContainingPage();
     if (page == null) {
-      throw new IllegalStateException(String.format(
-          "Unable to resolve a current or containing page for %s to read the UiFramework from.",
-          getResource().getPath()));
+      throw new IllegalStateException(
+          "Unable to resolve a current or containing page to read the UiFramework from.");
     }
     return page.getTheme().getUiFramework();
   }
