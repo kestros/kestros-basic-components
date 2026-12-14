@@ -3,6 +3,7 @@
   "jcr:title": "Table Header",
   "jcr:description": "A single column header cell within a table.",
   "componentGroup": "Table Components",
+  "parentOnly": true,
   "sling:resourceSuperType": "kestros/commons/components/kestros-parent",
   "editable": true,
   "container": false,
