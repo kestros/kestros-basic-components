@@ -157,9 +157,9 @@ public class CardPageDataSource extends BaseContainerSlingModelDataSource implem
    */
   @Nonnull
   AssetText readAssetText(@Nonnull final String imagePath) {
-    // The image path is author-controlled and an exception message can carry anything, so neither
-    // is a format argument: SpotBugs flags both as CRLF injection even through LogUtils.forLog.
-    // The exception is passed as the throwable, so its message still reaches the log.
+    // The image path is author-controlled and an exception message can carry anything, so both
+    // go through LogUtils.forLog before they are logged. The exception is logged as its type and
+    // cleaned message, not as a throwable: SpotBugs flags a raw throwable as CRLF injection.
     if (assetRetrievalService == null) {
       LOG.warn("Unable to resolve the asset for card image {}. No AssetRetrievalService "
               + "available; the image renders without the asset's title or description.",
@@ -170,14 +170,14 @@ public class CardPageDataSource extends BaseContainerSlingModelDataSource implem
       final Asset asset = assetRetrievalService.getAsset(imagePath, null, getResourceResolver());
       return new AssetText(asset.getTitle(), asset.getDescription());
     } catch (final AssetRetrievalException e) {
-      LOG.warn("Unable to resolve asset {} for card image. {} The image renders without the "
+      LOG.warn("Unable to resolve asset {} for card image. {}: {} The image renders without the "
               + "asset's title or description.", LogUtils.forLog(imagePath),
-              LogUtils.forLog(e.getMessage()), e);
+              e.getClass().getSimpleName(), LogUtils.forLog(e.getMessage()));
       return new AssetText(null, null);
     } catch (final RuntimeException e) {
       LOG.warn("Unexpected failure reading asset {} for card image. {}: {} The image renders "
               + "without the asset's title or description.", LogUtils.forLog(imagePath),
-              e.getClass().getSimpleName(), LogUtils.forLog(e.getMessage()), e);
+              e.getClass().getSimpleName(), LogUtils.forLog(e.getMessage()));
       return new AssetText(null, null);
     }
   }

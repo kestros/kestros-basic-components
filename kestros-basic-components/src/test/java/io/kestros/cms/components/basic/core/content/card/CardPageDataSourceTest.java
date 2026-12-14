@@ -239,8 +239,8 @@ public class CardPageDataSourceTest extends BaseDataSourceTest {
   }
 
   /**
-   * The image path is author-controlled and an exception message can carry anything, so neither
-   * may be written into the warning text: a CR/LF in either would forge a log line (#686).
+   * The image path is author-controlled and an exception message can carry anything, so both are
+   * logged with CR and LF removed: a CR/LF in either would forge a log line (#686).
    */
   private List<String> warningsWhileReading(final CardPageDataSource dataSource,
           final String imagePath) {
