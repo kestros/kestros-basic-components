@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Image",
-  "jcr:description": "A picture.",
+  "jcr:description": "Basic image component.",
   "componentGroup": "Content Components",
   "sling:resourceSuperType": "kestros/commons/components/kestros-parent",
   "unwrap": true

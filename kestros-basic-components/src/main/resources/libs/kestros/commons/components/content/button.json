@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Button",
-  "jcr:description": "A clickable button.",
+  "jcr:description": "Basic button or call to action.",
   "componentGroup": "Content Components",
   "sling:resourceSuperType": "kestros/commons/components/kestros-parent",
   "fontAwesomeIcon": "far fa-hand-pointer",

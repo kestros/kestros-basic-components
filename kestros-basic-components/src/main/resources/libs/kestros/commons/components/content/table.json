@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Table",
-  "jcr:description": "Rows and columns.",
+  "jcr:description": "Basic data table with configurable headers and rows.",
   "componentGroup": "Content Components",
   "sling:resourceSuperType": "kestros/commons/components/content-area",
   "editable": true,

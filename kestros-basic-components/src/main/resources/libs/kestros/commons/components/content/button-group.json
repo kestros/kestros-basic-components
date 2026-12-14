@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Button Group",
-  "jcr:description": "Buttons side by side.",
+  "jcr:description": "Group of one or more buttons.",
   "componentGroup": "Content Components",
   "sling:resourceSuperType": "kestros/commons/components/content-area",
   "editable": false,

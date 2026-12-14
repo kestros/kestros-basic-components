@@ -2,7 +2,7 @@
   "jcr:primaryType": "kes:ComponentType",
   "sling:resourceSuperType": "kestros/commons/components/kestros-parent",
   "jcr:title": "Richtext",
-  "jcr:description": "Formatted text.",
+  "jcr:description": "Formatted and stylized text blocks.",
   "componentGroup": "Content Components",
   "fontAwesomeIcon": "fa fa-align-left",
   "unwrap": true
