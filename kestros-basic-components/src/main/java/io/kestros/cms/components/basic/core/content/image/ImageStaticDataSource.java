@@ -6,6 +6,7 @@ import io.kestros.cms.assets.api.services.AssetRetrievalService;
 import io.kestros.cms.components.basic.api.content.AnchorTarget;
 import io.kestros.cms.components.basic.api.content.KestrosImage;
 import io.kestros.cms.components.basic.core.LinkUtils;
+import io.kestros.cms.components.basic.core.LogUtils;
 import io.kestros.cms.components.basic.core.BaseSlingModelDataSource;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -134,8 +135,7 @@ public class ImageStaticDataSource extends BaseSlingModelDataSource implements K
         return asset;
       }
     } catch (AssetRetrievalException e) {
-      LOG.warn("Failed to retrieve the asset behind an image; the image path is in the "
-          + "exception below.", e);
+      LOG.warn("Failed to retrieve asset for image: {}", LogUtils.forLog(getImagePath()));
     }
     return null;
   }
