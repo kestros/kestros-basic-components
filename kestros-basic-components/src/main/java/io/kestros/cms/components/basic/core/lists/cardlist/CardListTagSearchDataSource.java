@@ -11,6 +11,7 @@ import io.kestros.cms.tagging.api.models.KestrosTag;
 import io.kestros.cms.tagging.api.services.TagRetrievalService;
 import io.kestros.commons.structuredslingmodels.exceptions.NoValidAncestorException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -45,6 +46,12 @@ public class CardListTagSearchDataSource extends BaseContainerSlingModelDataSour
     return getResource().getValueMap().get("readMoreText", String.class);
   }
 
+  /**
+   * Page this data source sits on.
+   *
+   * @return The containing page, or null when the resource has no page ancestor.
+   */
+  @Nullable
   BaseContentPage getContainingPage() {
     if (containingPage == null) {
       try {
@@ -68,6 +75,13 @@ public class CardListTagSearchDataSource extends BaseContainerSlingModelDataSour
     return tags;
   }
 
+  /**
+   * Path the tag search is rooted at.
+   *
+   * @return The configured pagesPath, else the containing page's parent, or null when there is no
+   *     containing page.
+   */
+  @Nullable
   String getRootPath() {
     String pagesPath = getResource().getValueMap().get("pagesPath", String.class);
     if (pagesPath != null) {
@@ -84,6 +98,12 @@ public class CardListTagSearchDataSource extends BaseContainerSlingModelDataSour
     return null;
   }
 
+  /**
+   * Page the tag search is rooted at.
+   *
+   * @return The root page, or null when no root path resolves to one.
+   */
+  @Nullable
   BaseContentPage getRootPage() {
     String rootPath = getRootPath();
     if (rootPath == null) {
@@ -96,6 +116,12 @@ public class CardListTagSearchDataSource extends BaseContainerSlingModelDataSour
     return null;
   }
 
+  /**
+   * Child pages of the root page carrying at least one of the configured tags.
+   *
+   * @return Matching pages, empty when nothing is configured or nothing matches.
+   */
+  @Nonnull
   List<BaseContentPage> getTaggedPages() {
     List<BaseContentPage> taggedPages = new ArrayList<>();
     if (tagRetrievalService == null) {
@@ -107,10 +133,7 @@ public class CardListTagSearchDataSource extends BaseContainerSlingModelDataSour
       return taggedPages;
     }
 
-    Set<String> filterTagPaths = new HashSet<>();
-    for (String tagPath : configuredTags) {
-      filterTagPaths.add(tagPath);
-    }
+    Set<String> filterTagPaths = new HashSet<>(Arrays.asList(configuredTags));
 
     BaseContentPage currentPage = getContainingPage();
     BaseContentPage rootPage = getRootPage();
@@ -150,12 +173,17 @@ public class CardListTagSearchDataSource extends BaseContainerSlingModelDataSour
   @Nonnull
   @Override
   public List<KestrosCard> getCardElements() {
-    CardListSupport.requireComponentPrerequisites(this);
+    // Every card in this list shares these prerequisites, so a failure among them belongs to the
+    // whole component and must surface rather than render an empty list.
+    IllegalStateException prerequisiteFailure = CardListSupport.componentPrerequisiteFailure(this);
+    if (prerequisiteFailure != null) {
+      throw prerequisiteFailure;
+    }
     List<BaseContentPage> pages = new ArrayList<>(getTaggedPages());
 
     String sortBy = getResource().getValueMap().get("sortBy", "");
-    boolean reverse = getResource().getValueMap().get("reverse", false);
-    int limit = 0;
+    boolean reverse = getResource().getValueMap().get("reverse", Boolean.FALSE);
+    int limit;
     try {
       limit = Integer.parseInt(getResource().getValueMap().get("limit", "0"));
     } catch (NumberFormatException e) {
@@ -168,7 +196,7 @@ public class CardListTagSearchDataSource extends BaseContainerSlingModelDataSour
     }
 
     // The limit counts cards that render, so a page dropped below does not cost the list a slot.
-    List<KestrosCard> cards = new ArrayList<>();
+    List<KestrosCard> cards = new ArrayList<>(pages.size());
     for (BaseContentPage page : pages) {
       if (limit > 0 && cards.size() >= limit) {
         break;
@@ -187,6 +215,6 @@ public class CardListTagSearchDataSource extends BaseContainerSlingModelDataSour
         CardListSupport.logSkippedCard(LOG, page, getResource().getPath(), e);
       }
     }
-    return new ArrayList<>(cards);
+    return cards;
   }
 }

@@ -1,5 +1,6 @@
 package io.kestros.cms.components.basic.core;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.componenttypes.api.exceptions.ComponentVariationRetrievalException;
@@ -29,8 +30,7 @@ import org.apache.sling.models.annotations.injectorspecific.OSGiService;
 import org.apache.sling.models.annotations.injectorspecific.Self;
 
 @Model(adaptables = {SlingHttpServletRequest.class, Resource.class})
-public abstract class BaseSlingModelDataSource
-    extends BaseComponentElement implements KestrosBasicComponentElement {
+public abstract class BaseSlingModelDataSource extends BaseComponentElement {
 
   @Self
   @Optional
@@ -64,6 +64,9 @@ public abstract class BaseSlingModelDataSource
    *     request.
    */
   @Nonnull
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public Resource getResource() {
     if (resource == null && slingHttpServletRequest != null) {
       return slingHttpServletRequest.getResource();
@@ -123,10 +126,11 @@ public abstract class BaseSlingModelDataSource
    */
   @Nonnull
   public String getParentPath() {
-    Resource parent = getResource().getParent();
+    Resource ownResource = getResource();
+    Resource parent = ownResource.getParent();
     if (parent == null) {
       throw new IllegalStateException(
-          String.format("Resource %s has no parent.", getResource().getPath()));
+          String.format("Resource %s has no parent.", ownResource.getPath()));
     }
     return parent.getPath();
   }
@@ -186,6 +190,9 @@ public abstract class BaseSlingModelDataSource
    * @throws ThemeRetrievalException when the page's Theme cannot be retrieved.
    */
   @Nonnull
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public UiFramework getUiFramework() throws ResourceNotFoundException, InvalidThemeException,
       UiFrameworkRetrievalException, ThemeRetrievalException {
     BaseContentPage page = getCurrentOrContainingPage();
