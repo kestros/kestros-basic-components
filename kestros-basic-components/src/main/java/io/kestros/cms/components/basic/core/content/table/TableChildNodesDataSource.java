@@ -6,6 +6,7 @@ import io.kestros.cms.components.basic.api.table.KestrosTableCell;
 import io.kestros.cms.components.basic.api.table.KestrosTableHeader;
 import io.kestros.cms.components.basic.api.table.KestrosTableRow;
 import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
+import io.kestros.cms.components.basic.core.LogUtils;
 import io.kestros.cms.sitebuilding.api.models.DynamicPageContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -75,13 +76,13 @@ public class TableChildNodesDataSource extends BaseContainerSlingModelDataSource
    * real multi-value property; both are accepted, and entries are trimmed.
    *
    * @param name property name to read.
-   * @return the configured values, or null when the property is absent.
+   * @return the configured values, or an empty array when the property is absent.
    */
-  @Nullable
+  @Nonnull
   private String[] getMultiValue(@Nonnull final String name) {
     final String[] values = getResource().getValueMap().get(name, String[].class);
     if (values == null) {
-      return null;
+      return new String[0];
     }
     if (values.length != 1) {
       return values;
@@ -98,13 +99,12 @@ public class TableChildNodesDataSource extends BaseContainerSlingModelDataSource
   public List<KestrosTableHeader> getHeaderElements() {
     final List<KestrosTableHeader> headers = new ArrayList<>();
     final String[] labels = getMultiValue("headers");
-    if (labels != null) {
-      for (int i = 0; i < labels.length; i++) {
-        try {
-          headers.add(new KestrosTableHeaderImpl(labels[i], this, "header" + i, "header" + i));
-        } catch (final ComponentConfigurationException e) {
-          LOG.warn("Unable to build table header '{}': {}", labels[i], e.getMessage());
-        }
+    for (int i = 0; i < labels.length; i++) {
+      try {
+        headers.add(new KestrosTableHeaderImpl(labels[i], this, "header" + i, "header" + i));
+      } catch (final ComponentConfigurationException e) {
+        LOG.warn("Unable to build table header '{}': {}", LogUtils.forLog(labels[i]),
+            LogUtils.forLog(e.getMessage()));
       }
     }
     return headers;
@@ -116,13 +116,13 @@ public class TableChildNodesDataSource extends BaseContainerSlingModelDataSource
     final List<KestrosTableRow> rows = new ArrayList<>();
     final String configuredDataPath = getResource().getValueMap().get("dataPath", String.class);
     final String[] columns = getMultiValue("columns");
-    if (configuredDataPath == null || columns == null) {
+    if (configuredDataPath == null || columns.length == 0) {
       return rows;
     }
     final String dataPath = resolveDataPath(configuredDataPath);
     final Resource dataResource = getResourceResolver().getResource(dataPath);
     if (dataResource == null) {
-      LOG.warn("Table dataPath {} not found.", dataPath);
+      LOG.warn("Table dataPath {} not found.", LogUtils.forLog(dataPath));
       return rows;
     }
     int r = 0;
@@ -134,13 +134,13 @@ public class TableChildNodesDataSource extends BaseContainerSlingModelDataSource
         try {
           cells.add(new KestrosTableCellImpl(text, this, "r" + r + "c" + c, "r" + r + "c" + c));
         } catch (final ComponentConfigurationException e) {
-          LOG.warn("Unable to build table cell: {}", e.getMessage());
+          LOG.warn("Unable to build table cell: {}", LogUtils.forLog(e.getMessage()));
         }
       }
       try {
         rows.add(new KestrosTableRowImpl(cells, this, "row" + r, "row" + r));
       } catch (final ComponentConfigurationException e) {
-        LOG.warn("Unable to build table row {}: {}", r, e.getMessage());
+        LOG.warn("Unable to build table row {}: {}", r, LogUtils.forLog(e.getMessage()));
       }
       r++;
     }
