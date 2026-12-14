@@ -265,27 +265,29 @@ public class CardPageDataSourceTest extends BaseDataSourceTest {
   }
 
   @Test
-  public void testReadAssetTextWithNoAssetServiceDoesNotLogTheImagePath() {
+  public void testReadAssetTextWithNoAssetServiceLogsNoLineBreak() {
     final List<String> warnings = warningsWhileReading(new CardPageDataSource(),
             "/content/assets/a\nFORGED");
 
     assertEquals(1, warnings.size());
-    assertFalse(warnings.get(0).contains("FORGED"));
+    assertFalse(warnings.get(0).contains("\r"));
+    assertFalse(warnings.get(0).contains("\n"));
   }
 
   @Test
-  public void testReadAssetTextWhenTheAssetCannotBeResolvedDoesNotLogTheImagePath() {
+  public void testReadAssetTextWhenTheAssetCannotBeResolvedLogsNoLineBreak() {
     final CardPageDataSource dataSource = adaptWith(new HashMap<>(), "card-forged-path");
 
     final List<String> warnings = warningsWhileReading(dataSource,
             "/content/assets/nowhere\nFORGED");
 
     assertEquals(1, warnings.size());
-    assertFalse(warnings.get(0).contains("FORGED"));
+    assertFalse(warnings.get(0).contains("\r"));
+    assertFalse(warnings.get(0).contains("\n"));
   }
 
   @Test
-  public void testReadAssetTextOnAnUnexpectedFailureDoesNotLogThePathOrMessage()
+  public void testReadAssetTextOnAnUnexpectedFailureLogsNoLineBreak()
           throws Exception {
     final AssetRetrievalService failing = mock(AssetRetrievalService.class);
     when(failing.getAsset(any(), any(), any()))
@@ -297,7 +299,7 @@ public class CardPageDataSourceTest extends BaseDataSourceTest {
             "/content/assets/a\nFORGED-PATH");
 
     assertEquals(1, warnings.size());
-    assertFalse(warnings.get(0).contains("FORGED-PATH"));
-    assertFalse(warnings.get(0).contains("FORGED-MESSAGE"));
+    assertFalse(warnings.get(0).contains("\r"));
+    assertFalse(warnings.get(0).contains("\n"));
   }
 }

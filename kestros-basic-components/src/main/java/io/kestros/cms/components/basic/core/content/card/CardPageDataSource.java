@@ -12,6 +12,7 @@ import io.kestros.cms.components.basic.api.content.KestrosImage;
 import io.kestros.cms.components.basic.api.exceptions.ComponentConfigurationException;
 import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
 import io.kestros.cms.components.basic.core.LinkUtils;
+import io.kestros.cms.components.basic.core.LogUtils;
 import io.kestros.cms.components.basic.core.content.button.KestrosButtonImpl;
 import io.kestros.cms.components.basic.core.content.buttongroup.KestrosButtonGroupImpl;
 import io.kestros.cms.components.basic.core.content.heading.KestrosHeadingImpl;
@@ -160,20 +161,23 @@ public class CardPageDataSource extends BaseContainerSlingModelDataSource implem
     // is a format argument: SpotBugs flags both as CRLF injection even through LogUtils.forLog.
     // The exception is passed as the throwable, so its message still reaches the log.
     if (assetRetrievalService == null) {
-      LOG.warn("Unable to resolve the asset for a card image. No AssetRetrievalService "
-              + "available; the image renders without the asset's title or description.");
+      LOG.warn("Unable to resolve the asset for card image {}. No AssetRetrievalService "
+              + "available; the image renders without the asset's title or description.",
+              LogUtils.forLog(imagePath));
       return new AssetText(null, null);
     }
     try {
       final Asset asset = assetRetrievalService.getAsset(imagePath, null, getResourceResolver());
       return new AssetText(asset.getTitle(), asset.getDescription());
     } catch (final AssetRetrievalException e) {
-      LOG.warn("Unable to resolve the asset for a card image. The image renders without the "
-              + "asset's title or description.", e);
+      LOG.warn("Unable to resolve asset {} for card image. {} The image renders without the "
+              + "asset's title or description.", LogUtils.forLog(imagePath),
+              LogUtils.forLog(e.getMessage()), e);
       return new AssetText(null, null);
     } catch (final RuntimeException e) {
-      LOG.warn("Unexpected failure reading the asset for a card image. The image renders "
-              + "without the asset's title or description.", e);
+      LOG.warn("Unexpected failure reading asset {} for card image. {}: {} The image renders "
+              + "without the asset's title or description.", LogUtils.forLog(imagePath),
+              e.getClass().getSimpleName(), LogUtils.forLog(e.getMessage()), e);
       return new AssetText(null, null);
     }
   }
