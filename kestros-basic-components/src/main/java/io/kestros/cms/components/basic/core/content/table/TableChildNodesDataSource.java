@@ -6,6 +6,7 @@ import io.kestros.cms.components.basic.api.table.KestrosTableCell;
 import io.kestros.cms.components.basic.api.table.KestrosTableHeader;
 import io.kestros.cms.components.basic.api.table.KestrosTableRow;
 import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
+import io.kestros.cms.components.basic.core.LogUtils;
 import io.kestros.cms.sitebuilding.api.models.DynamicPageContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -102,7 +103,8 @@ public class TableChildNodesDataSource extends BaseContainerSlingModelDataSource
       try {
         headers.add(new KestrosTableHeaderImpl(labels[i], this, "header" + i, "header" + i));
       } catch (final ComponentConfigurationException e) {
-        LOG.warn("Unable to build one table header; it is left out of the table.", e);
+        LOG.warn("Unable to build table header '{}': {}", LogUtils.forLog(labels[i]),
+            LogUtils.forLog(e.getMessage()));
       }
     }
     return headers;
@@ -120,8 +122,7 @@ public class TableChildNodesDataSource extends BaseContainerSlingModelDataSource
     final String dataPath = resolveDataPath(configuredDataPath);
     final Resource dataResource = getResourceResolver().getResource(dataPath);
     if (dataResource == null) {
-      LOG.warn("The table's configured dataPath does not resolve to a resource; the table has "
-          + "no rows.");
+      LOG.warn("Table dataPath {} not found.", LogUtils.forLog(dataPath));
       return rows;
     }
     int r = 0;
@@ -133,13 +134,13 @@ public class TableChildNodesDataSource extends BaseContainerSlingModelDataSource
         try {
           cells.add(new KestrosTableCellImpl(text, this, "r" + r + "c" + c, "r" + r + "c" + c));
         } catch (final ComponentConfigurationException e) {
-          LOG.warn("Unable to build one table cell; it is left out of the row.", e);
+          LOG.warn("Unable to build table cell: {}", LogUtils.forLog(e.getMessage()));
         }
       }
       try {
         rows.add(new KestrosTableRowImpl(cells, this, "row" + r, "row" + r));
       } catch (final ComponentConfigurationException e) {
-        LOG.warn("Unable to build one table row; it is left out of the table.", e);
+        LOG.warn("Unable to build table row {}: {}", r, LogUtils.forLog(e.getMessage()));
       }
       r++;
     }
