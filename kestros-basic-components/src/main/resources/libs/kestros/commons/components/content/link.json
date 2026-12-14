@@ -1,7 +1,7 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Link",
-  "jcr:description": "Renders a link to an internal or external page.",
+  "jcr:description": "Renders a text link to an internal or external page.",
   "componentGroup": "Content Components",
   "sling:resourceSuperType": "kestros/commons/components/kestros-parent",
   "fontAwesomeIcon": "far fa-hand-pointer",
