@@ -15,6 +15,8 @@ public class NavigationItemDataSourceComponent
         extends BaseContainerDataSourceComponent<KestrosNavigationItem>
         implements KestrosNavigationItem {
 
+  private List<KestrosNavigationItem> navigationItems;
+
   @Override
   public Boolean isActive() {
     return null;
@@ -23,7 +25,10 @@ public class NavigationItemDataSourceComponent
   @Nonnull
   @Override
   public List<KestrosNavigationItem> getNavigationItems() {
-    return List.of();
+    if (navigationItems == null) {
+      navigationItems = getComponentData().getNavigationItems();
+    }
+    return navigationItems;
   }
 
   @Nullable
