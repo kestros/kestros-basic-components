@@ -12,8 +12,6 @@ import org.junit.Test;
 
 public class NavigationItemDataSourceComponentTest extends BaseDataSourceComponentTest {
 
-  private static final String CHILD_READING_DATASOURCE = "child-reading";
-
   private NavigationItemDataSourceComponent navigationItem;
 
   @Override
@@ -22,23 +20,12 @@ public class NavigationItemDataSourceComponentTest extends BaseDataSourceCompone
   }
 
   @Override
-  public Map<String, Map<String, String>> getDataSourceMap() {
-    Map<String, Map<String, String>> dataSourceMap = super.getDataSourceMap();
-    Map<String, String> navigationItemDataSources = new HashMap<>(
-        dataSourceMap.get(KestrosNavigationItem.RESOURCE_TYPE));
-    navigationItemDataSources.put(CHILD_READING_DATASOURCE,
-        ChildReadingNavigationItemTestDataSource.class.getName());
-    dataSourceMap.put(KestrosNavigationItem.RESOURCE_TYPE, navigationItemDataSources);
-    return dataSourceMap;
-  }
-
-  @Override
   public void doComponentSetup() {
     setupSamplePage("/content/sites/page", null);
 
     Map<String, Object> properties = new HashMap<>();
     properties.put("sling:resourceType", KestrosNavigationItem.RESOURCE_TYPE);
-    properties.put("kes:datasource", CHILD_READING_DATASOURCE);
+    properties.put("kes:datasource", "default");
     Resource resource = context.create().resource(
         "/content/sites/page/child-3/jcr:content/nav/item", properties);
 
