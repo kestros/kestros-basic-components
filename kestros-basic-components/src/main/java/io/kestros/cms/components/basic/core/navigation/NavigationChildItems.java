@@ -9,11 +9,15 @@ import org.apache.sling.models.factory.InvalidAdaptableException;
 import org.apache.sling.models.factory.MissingElementsException;
 import org.apache.sling.models.factory.ModelClassException;
 import org.apache.sling.models.factory.ModelFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Reads a navigation item's sub-items from its child resources.
  */
 public final class NavigationChildItems {
+
+  private static final Logger LOG = LoggerFactory.getLogger(NavigationChildItems.class);
 
   private NavigationChildItems() {
   }
@@ -26,6 +30,8 @@ public final class NavigationChildItems {
    * synthetic child (a Lorem item) is a resource wrapper that holds its own sub-items, and
    * {@code adaptTo} on a wrapper adapts the wrapped resource, which has none. Keeping the wrapper
    * lets each level render the level below it.</p>
+   *
+   * <p>A child whose model cannot be created is skipped with a warning naming its path.</p>
    *
    * @param parent Resource whose children are read.
    * @param resourceType Resource type a child must have.
@@ -54,11 +60,19 @@ public final class NavigationChildItems {
   private static <T> T toModel(@Nonnull final Resource child, @Nonnull final Class<T> modelClass,
       @Nullable final ModelFactory modelFactory) {
     if (modelFactory == null) {
-      return child.adaptTo(modelClass);
+      T item = child.adaptTo(modelClass);
+      if (item == null) {
+        LOG.warn("Skipping navigation sub-item {}: it could not be adapted to {}.",
+            child.getPath(), modelClass.getSimpleName());
+      }
+      return item;
     }
     try {
       return modelFactory.createModel(child, modelClass);
     } catch (MissingElementsException | InvalidAdaptableException | ModelClassException e) {
+      LOG.warn("Skipping navigation sub-item {}: its {} model could not be created. {}: {}",
+          child.getPath(), modelClass.getSimpleName(), e.getClass().getSimpleName(),
+          e.getMessage());
       return null;
     }
   }
