@@ -22,9 +22,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.components.basic.api.exceptions.ComponentConfigurationException;
 import io.kestros.cms.components.basic.core.BaseSyntheticTest;
+import io.kestros.cms.components.basic.core.content.text.KestrosTextImpl;
 import io.kestros.cms.components.basic.core.lists.cardlist.CardListStaticDataSource;
+import java.util.ArrayList;
+import java.util.List;
 import org.apache.sling.api.resource.Resource;
 import org.junit.Test;
 
@@ -67,5 +71,38 @@ public class KestrosAccordionPanelImplTest extends BaseSyntheticTest {
   @Test
   public void testGetAriaLabel() {
     assertEquals("Panel Aria Label", panel.getAriaLabel());
+  }
+
+  @Test
+  public void testGetChildElementsWhenBuiltWithoutChildren() {
+    assertEquals(0, panel.getChildElements().size());
+    assertEquals(0, panel.getChildren().size());
+  }
+
+  @Test
+  public void testGetChildElementsWhenBuiltWithChildren() throws ComponentConfigurationException {
+    CardListStaticDataSource dataSource = context.request().adaptTo(CardListStaticDataSource.class);
+    List<KestrosBasicComponentElement> children = new ArrayList<>();
+    children.add(new KestrosTextImpl("Body", dataSource, "panelText", "text"));
+    KestrosAccordionPanelImpl panelWithChildren = new KestrosAccordionPanelImpl("Panel Title",
+        true, false, "Panel Aria Label", children, dataSource, "accordionPanel", "panelElement");
+
+    assertEquals(1, panelWithChildren.getChildElements().size());
+    List<Resource> childResources = panelWithChildren.getChildren();
+    assertEquals(1, childResources.size());
+    assertEquals("Body", childResources.get(0).getValueMap().get("text", String.class));
+  }
+
+  @Test
+  public void testGetChildElementsReturnsACopy() throws ComponentConfigurationException {
+    CardListStaticDataSource dataSource = context.request().adaptTo(CardListStaticDataSource.class);
+    List<KestrosBasicComponentElement> children = new ArrayList<>();
+    children.add(new KestrosTextImpl("Body", dataSource, "panelText", "text"));
+    KestrosAccordionPanelImpl panelWithChildren = new KestrosAccordionPanelImpl("Panel Title",
+        true, false, "Panel Aria Label", children, dataSource, "accordionPanel", "panelElement");
+
+    panelWithChildren.getChildElements().clear();
+    children.clear();
+    assertEquals(1, panelWithChildren.getChildElements().size());
   }
 }
