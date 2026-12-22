@@ -4,13 +4,18 @@ import io.kestros.cms.components.basic.api.content.AnchorTarget;
 import io.kestros.cms.components.basic.api.navigation.KestrosNavigationItem;
 import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
 import io.kestros.cms.components.basic.core.content.link.LinkStaticDataSource;
+import io.kestros.cms.components.basic.core.navigation.NavigationChildItems;
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
+import org.apache.sling.models.annotations.Optional;
+import org.apache.sling.models.annotations.injectorspecific.OSGiService;
 import org.apache.sling.models.annotations.injectorspecific.Self;
+import org.apache.sling.models.factory.ModelFactory;
 
 @Model(adaptables = {SlingHttpServletRequest.class, Resource.class})
 public class NavigationItemStaticDataSource extends BaseContainerSlingModelDataSource
@@ -20,6 +25,10 @@ public class NavigationItemStaticDataSource extends BaseContainerSlingModelDataS
   @Self
   private LinkStaticDataSource link;
 
+  @OSGiService
+  @Optional
+  private ModelFactory modelFactory;
+
   @Override
   public Boolean isActive() {
     return null;
@@ -28,7 +37,8 @@ public class NavigationItemStaticDataSource extends BaseContainerSlingModelDataS
   @Nonnull
   @Override
   public List<KestrosNavigationItem> getNavigationItems() {
-    return List.of();
+    return new ArrayList<>(NavigationChildItems.of(getResource(),
+        KestrosNavigationItem.RESOURCE_TYPE, NavigationItemStaticDataSource.class, modelFactory));
   }
 
   @Nullable
