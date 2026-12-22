@@ -90,7 +90,7 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
     this.altText = resource.getValueMap().get("altText", String.class);
     this.caption = resource.getValueMap().get("caption", String.class);
     this.imageTitle = resource.getValueMap().get("imageTitle", String.class);
-    this.href = resource.getValueMap().get("href", String.class);
+    this.href = LinkUtils.readLink(resource, "href");
     this.ariaLabel = resource.getValueMap().get("ariaLabel", String.class);
     this.anchorTitle = resource.getValueMap().get("anchorTitle", String.class);
     this.target = AnchorTarget.lookup(resource);

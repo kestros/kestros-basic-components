@@ -100,7 +100,8 @@ public class CardPageDataSource extends BaseContainerSlingModelDataSource implem
     try {
       List<KestrosButton> buttons = new ArrayList<>(1);
       String text = getResource().getValueMap().get("buttonLabel", String.class);
-      buttons.add(new KestrosButtonImpl(text, LinkUtils.getLink(currentPage.getPath()), null,
+      buttons.add(new KestrosButtonImpl(text, LinkUtils.getLink(currentPage.getPath(),
+              getResource()), null,
               AnchorTarget.SAME_WINDOW, null, null,
               null, null, false,
               this,
