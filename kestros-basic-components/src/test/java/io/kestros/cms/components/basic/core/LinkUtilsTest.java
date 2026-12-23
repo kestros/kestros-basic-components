@@ -196,4 +196,68 @@ public class LinkUtilsTest {
     assertEquals("/public/sites/acme/about.html", LinkUtils.getLink("/public/sites/acme/about"));
     assertEquals("https://example.com", LinkUtils.getLink("https://example.com"));
   }
+
+  // D-CMS-136: a link to a file keeps its extension; .html is never added to it.
+
+  @Test
+  public void filesKeepTheirExtensionOnAuthor() {
+    assertEquals("/content/x.pdf", LinkUtils.getLink("/content/x.pdf", author));
+    assertEquals("/content/x.pdf?y=1", LinkUtils.getLink("/content/x.pdf?y=1", author));
+    assertEquals("/content/x.pdf#a", LinkUtils.getLink("/content/x.pdf#a", author));
+    assertEquals("/content/dam/photo.jpg", LinkUtils.getLink("/content/dam/photo.jpg", author));
+    assertEquals("/content/dam/files/archive.zip",
+        LinkUtils.getLink("/content/dam/files/archive.zip", author));
+    assertEquals("/content/sites/acme/files/report.pdf",
+        LinkUtils.getLink("/content/sites/acme/files/report.pdf", author));
+    assertEquals("/content/page.html", LinkUtils.getLink("/content/page", author));
+    assertEquals("/content/page.html", LinkUtils.getLink("/content/page.html", author));
+  }
+
+  @Test
+  public void filesKeepTheirExtensionOnPublishedPages() {
+    for (Resource current : new Resource[]{publishedAcme, publishedShort}) {
+      assertEquals("/content/x.pdf", LinkUtils.getLink("/content/x.pdf", current));
+      assertEquals("/content/x.pdf?y=1", LinkUtils.getLink("/content/x.pdf?y=1", current));
+      assertEquals("/content/x.pdf#a", LinkUtils.getLink("/content/x.pdf#a", current));
+      assertEquals("/content/dam/photo.jpg",
+          LinkUtils.getLink("/content/dam/photo.jpg", current));
+      assertEquals("/content/dam/archive.zip",
+          LinkUtils.getLink("/content/dam/archive.zip", current));
+    }
+    assertEquals("/files/report.pdf",
+        LinkUtils.getLink("/public/sites/acme/files/report.pdf", publishedAcme));
+    assertEquals("/files/photo.jpg?w=200",
+        LinkUtils.getLink("/content/sites/acme/files/photo.jpg?w=200", publishedAcme));
+    assertEquals("/files/archive.zip#v2",
+        LinkUtils.getLink("/public/sites/short/files/archive.zip#v2", publishedShort));
+    assertEquals("https://other.com/files/report.pdf",
+        LinkUtils.getLink("/public/sites/other/files/report.pdf", publishedShort));
+    assertEquals("https://short.example/files/photo.jpg",
+        LinkUtils.getLink("/public/sites/short/files/photo.jpg", publishedAcme));
+    assertEquals("/content/sites/never/files/archive.zip",
+        LinkUtils.getLink("/content/sites/never/files/archive.zip", publishedAcme));
+  }
+
+  @Test
+  public void pagesStillGetTheSiteEnding() {
+    assertEquals("/about.html", LinkUtils.getLink("/public/sites/acme/about", publishedAcme));
+    assertEquals("/about", LinkUtils.getLink("/public/sites/short/about.html", publishedShort));
+    assertEquals("/release-1.2.html",
+        LinkUtils.getLink("/public/sites/acme/release-1.2", publishedAcme));
+    assertEquals("/content/sites/acme/release-1.2.html",
+        LinkUtils.getLink("/content/sites/acme/release-1.2", author));
+    assertEquals("/content/sites/acme/.hidden.html",
+        LinkUtils.getLink("/content/sites/acme/.hidden", author));
+  }
+
+  @Test
+  @SuppressWarnings("deprecation")
+  public void oldSignatureKeepsFileExtensions() {
+    assertEquals("/content/x.pdf", LinkUtils.getLink("/content/x.pdf"));
+    assertEquals("/content/x.pdf?y=1", LinkUtils.getLink("/content/x.pdf?y=1"));
+    assertEquals("/content/x.pdf#a", LinkUtils.getLink("/content/x.pdf#a"));
+    assertEquals("/content/dam/photo.jpg", LinkUtils.getLink("/content/dam/photo.jpg"));
+    assertEquals("/content/dam/archive.zip", LinkUtils.getLink("/content/dam/archive.zip"));
+    assertEquals("/content/page.html", LinkUtils.getLink("/content/page"));
+  }
 }

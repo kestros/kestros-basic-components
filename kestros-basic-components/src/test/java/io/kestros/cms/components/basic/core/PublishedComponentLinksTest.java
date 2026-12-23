@@ -33,6 +33,9 @@ public class PublishedComponentLinksTest extends BaseSyntheticTest {
 
   private static final String ACME = "/public/sites/acme";
   private static final String SHORT = "/public/sites/short";
+  private static final String AUTHOR = "/content/sites/acme";
+
+  private int componentCount = 0;
 
   @Override
   public void setupElement() {
@@ -197,5 +200,71 @@ public class PublishedComponentLinksTest extends BaseSyntheticTest {
         .getLinkElements();
     assertEquals(1, links.size());
     assertEquals("/about/team.html", links.get(0).getHref());
+  }
+
+  // D-CMS-136: text, image and button links to a file keep its extension on author and on
+  // published pages with .html on (acme) or off (short); page links keep the site's ending.
+
+  private void assertEveryLinkKind(String site, String target, String expected)
+      throws ComponentConfigurationException {
+    String name = "kind" + componentCount++;
+    Map<String, Object> properties = href(target);
+    properties.put("imagePath", "/content/assets/photo.jpg");
+
+    component(site, name + "link", properties);
+    assertEquals("text link " + target, expected,
+        context.request().adaptTo(LinkStaticDataSource.class).getHref());
+    component(site, name + "image", properties);
+    assertEquals("image link " + target, expected,
+        context.request().adaptTo(ImageStaticDataSource.class).getHref());
+    component(site, name + "button", properties);
+    assertEquals("button link " + target, expected,
+        context.request().adaptTo(ButtonStaticDataSource.class).getHref());
+
+    Resource card = component(site, name + "card", new HashMap<>());
+    CardListStaticDataSource dataSource = context.request().adaptTo(
+        CardListStaticDataSource.class);
+    Resource buttonResource = context.create().resource(card.getPath() + "/button",
+        properties);
+    assertEquals("button element " + target, expected,
+        new KestrosButtonImpl(buttonResource, dataSource, "button", "buttonElement").getHref());
+    Resource imageResource = context.create().resource(card.getPath() + "/image", properties);
+    assertEquals("image element " + target, expected,
+        new KestrosImageImpl(imageResource, dataSource, "image", "imageElement",
+            assetRetrievalService).getHref());
+    context.create().resource(card.getPath() + "/buttons/first", properties);
+    List<KestrosButton> buttons = new KestrosButtonGroupImpl(
+        context.resourceResolver().getResource(card.getPath() + "/buttons"), dataSource,
+        "buttonGroup", "buttonGroupElement").getButtonsElements();
+    assertEquals("button group " + target, expected, buttons.get(0).getHref());
+  }
+
+  @Test
+  public void pdfLinksKeepTheirExtension() throws ComponentConfigurationException {
+    assertEveryLinkKind(ACME, ACME + "/files/report.pdf", "/files/report.pdf");
+    assertEveryLinkKind(SHORT, SHORT + "/files/report.pdf?page=2", "/files/report.pdf?page=2");
+    assertEveryLinkKind(AUTHOR, AUTHOR + "/files/report.pdf", AUTHOR + "/files/report.pdf");
+    assertEveryLinkKind(ACME, "/content/dam/report.pdf#p3", "/content/dam/report.pdf#p3");
+  }
+
+  @Test
+  public void jpgLinksKeepTheirExtension() throws ComponentConfigurationException {
+    assertEveryLinkKind(ACME, ACME + "/files/photo.jpg", "/files/photo.jpg");
+    assertEveryLinkKind(SHORT, SHORT + "/files/photo.jpg", "/files/photo.jpg");
+    assertEveryLinkKind(AUTHOR, "/content/dam/photo.jpg", "/content/dam/photo.jpg");
+  }
+
+  @Test
+  public void zipLinksKeepTheirExtension() throws ComponentConfigurationException {
+    assertEveryLinkKind(ACME, "/content/dam/archive.zip", "/content/dam/archive.zip");
+    assertEveryLinkKind(SHORT, SHORT + "/files/archive.zip#v2", "/files/archive.zip#v2");
+    assertEveryLinkKind(AUTHOR, AUTHOR + "/files/archive.zip", AUTHOR + "/files/archive.zip");
+  }
+
+  @Test
+  public void pageLinksKeepTheSiteEnding() throws ComponentConfigurationException {
+    assertEveryLinkKind(ACME, ACME + "/about", "/about.html");
+    assertEveryLinkKind(SHORT, SHORT + "/about.html", "/about");
+    assertEveryLinkKind(AUTHOR, AUTHOR + "/about", AUTHOR + "/about.html");
   }
 }

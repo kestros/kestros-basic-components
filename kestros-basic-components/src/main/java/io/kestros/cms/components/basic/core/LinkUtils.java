@@ -16,6 +16,10 @@ import org.apache.sling.api.resource.ValueMap;
  * prefix, and a link into another site is written as that site's Public address plus the short
  * path. Each site's settings are read from its published root's {@code jcr:content}:
  * {@link #PUBLIC_ADDRESS_PROPERTY} and {@link #LINKS_END_IN_HTML_PROPERTY}.
+ *
+ * <p>A link to a file (its last path segment already has an extension other than {@code .html},
+ * such as {@code /content/dam/report.pdf}) keeps its extension: {@code .html} is never added to
+ * it and the site's {@code .html} setting does not touch it. Only its path is shortened.
  */
 public class LinkUtils {
 
@@ -39,7 +43,9 @@ public class LinkUtils {
    * Appends {@code .html} to an internal path.
    *
    * @param value Link value.
-   * @return The value, with {@code .html} appended when it is internal and does not end in it.
+   * @return The value, with {@code .html} appended when it is internal, does not end in it and
+   *     does not link to a file (a last path segment with another extension, such as
+   *     {@code .pdf}).
    * @deprecated Use {@link #getLink(String, Resource)}, which writes published links short and
    *     keeps query strings and anchors after the extension.
    */
@@ -52,7 +58,7 @@ public class LinkUtils {
     if (isLinkExternal(value)) {
       return value;
     } else {
-      if (value.endsWith(".html")) {
+      if (value.endsWith(".html") || hasFileExtension(value.substring(0, suffixStart(value)))) {
         return value;
       } else {
         return value + ".html";
@@ -158,12 +164,31 @@ public class LinkUtils {
 
   @Nonnull
   private static String withHtml(@Nonnull String path) {
-    return path.endsWith(HTML_EXTENSION) ? path : path + HTML_EXTENSION;
+    return path.endsWith(HTML_EXTENSION) || hasFileExtension(path) ? path : path + HTML_EXTENSION;
+  }
+
+  /**
+   * Whether a path links to a file: its last segment ends in an extension other than
+   * {@code .html} ({@code .pdf}, {@code .jpg}, {@code .zip}, {@code .mp3} ...). An extension must
+   * follow a name and hold at least one letter, so a dotted page name such as {@code release-1.2}
+   * is still a page.
+   *
+   * @param path Link path, without query string or anchor.
+   * @return true when the path ends in a file extension other than {@code .html}.
+   */
+  private static boolean hasFileExtension(@Nonnull String path) {
+    final String segment = path.substring(path.lastIndexOf('/') + 1);
+    final int dot = segment.lastIndexOf('.');
+    if (dot <= 0) {
+      return false;
+    }
+    final String extension = segment.substring(dot + 1);
+    return !"html".equals(extension) && extension.matches("[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*");
   }
 
   @Nonnull
   private static String withLinkEnding(@Nonnull String shortPath, @Nullable ValueMap settings) {
-    if ("/".equals(shortPath)) {
+    if ("/".equals(shortPath) || hasFileExtension(shortPath)) {
       return shortPath;
     }
     final boolean endInHtml = settings == null
