@@ -29,11 +29,6 @@ public class NavigationItemStaticDataSource extends BaseContainerSlingModelDataS
   @Optional
   private ModelFactory modelFactory;
 
-  @Override
-  public Boolean isActive() {
-    return null;
-  }
-
   @Nonnull
   @Override
   public List<KestrosNavigationItem> getNavigationItems() {
