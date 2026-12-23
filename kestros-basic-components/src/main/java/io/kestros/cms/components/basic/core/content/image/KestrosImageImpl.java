@@ -18,6 +18,7 @@
 
 package io.kestros.cms.components.basic.core.content.image;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.kestros.cms.assets.api.exceptions.AssetRetrievalException;
 import io.kestros.cms.assets.api.models.Asset;
@@ -73,6 +74,9 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
    * @param assetRetrievalService Service the image asset is looked up through.
    * @throws ComponentConfigurationException The element could not be configured.
    */
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public KestrosImageImpl(String imagePath,
           String altText, String caption,
           String imageTitle,
@@ -108,6 +112,9 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
    * @param assetRetrievalService Service the image asset is looked up through.
    * @throws ComponentConfigurationException The element could not be configured.
    */
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public KestrosImageImpl(Resource resource,
           @Nonnull BaseSlingModelDataSource dataSource,
           String resourcePrefix,
@@ -116,7 +123,7 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
     super(dataSource, resourcePrefix, forcedResourceName);
     this.assetRetrievalService = assetRetrievalService;
     String assetPath = resource.getValueMap().get("imagePath", String.class);
-    if (LinkUtils.isLinkExternal(assetPath)) {
+    if (assetPath != null && LinkUtils.isLinkExternal(assetPath)) {
       try {
         Asset asset = getAsset(assetPath, resource.getResourceResolver());
         this.imagePath = asset.getPath();
@@ -140,19 +147,42 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
     }
   }
 
-  Asset getAsset(String path, ResourceResolver resourceResolver) throws AssetRetrievalException {
+  /**
+   * Resolves an asset by path.
+   *
+   * @param path Path of the asset.
+   * @param resourceResolver Resolver to read it with.
+   * @return The asset at that path.
+   * @throws AssetRetrievalException No AssetRetrievalService is available, or the asset cannot be
+   *         retrieved.
+   */
+  @Nonnull
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
+  final Asset getAsset(@Nonnull String path, @Nonnull ResourceResolver resourceResolver)
+          throws AssetRetrievalException {
     if (assetRetrievalService == null) {
       throw new AssetRetrievalException("AssetRetrievalService is not available.");
     }
     return assetRetrievalService.getAsset(path, null, resourceResolver);
   }
 
+  @Nullable
   @Override
   public String getImageTitle() {
     return imageTitle;
   }
 
-  @Nullable
+  /**
+   * Path of the image this element renders.
+   *
+   * <p>Never null: both constructors throw when it is missing, which is why this can honour the
+   * interface's @Nonnull rather than relaxing it.
+   *
+   * @return Path of the image.
+   */
+  @Nonnull
   @Override
   public String getImagePath() {
     return imagePath;

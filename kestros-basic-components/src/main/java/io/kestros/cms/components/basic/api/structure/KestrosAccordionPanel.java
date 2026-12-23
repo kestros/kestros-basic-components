@@ -18,14 +18,14 @@
 
 package io.kestros.cms.components.basic.api.structure;
 
-import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
+import io.kestros.cms.components.basic.api.KestrosContainerElement;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
  * Kestros Accordion Panel Element. Individual panel within an accordion structure.
  */
-public interface KestrosAccordionPanel extends KestrosBasicComponentElement {
+public interface KestrosAccordionPanel extends KestrosContainerElement {
 
   String RESOURCE_TYPE = "/libs/kestros/commons/components/structure/accordion-panel";
 

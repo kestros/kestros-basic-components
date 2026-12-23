@@ -18,6 +18,7 @@
 
 package io.kestros.cms.components.basic.core.content.heading;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.kestros.cms.components.basic.api.content.KestrosHeading;
 import io.kestros.cms.components.basic.api.exceptions.ComponentConfigurationException;
 import io.kestros.cms.components.basic.core.BaseSlingModelDataSource;
@@ -62,6 +63,9 @@ public class KestrosHeadingImpl extends BaseSyntheticResource implements Kestros
    * @param forcedResourceName Name to force on the synthetic resource.
    * @throws ComponentConfigurationException The element could not be configured.
    */
+  @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
+      justification = "Message kept word for word from the base branch: adding context changes "
+          + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
   public KestrosHeadingImpl(@Nonnull Resource resource,
       @Nonnull BaseSlingModelDataSource dataSource,
       String resourcePrefix,

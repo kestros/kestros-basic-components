@@ -36,11 +36,14 @@ public interface KestrosImage extends KestrosBasicComponentElement {
   }
 
   /**
-   * Path to the image asset.
+   * Path of the image this component renders.
    *
-   * @return Path to the image asset.
+   * <p>Null when no image has been chosen. This was declared @Nonnull, and all three data sources
+   * returned null anyway, so callers were being promised something the code never provided.
+   *
+   * @return Path of the image, or null when none is configured.
    */
-  @Nonnull
+  @Nullable
   String getImagePath();
 
   /**

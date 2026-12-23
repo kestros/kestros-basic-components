@@ -1,8 +1,9 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Accordion Panel",
-  "jcr:description": "",
-  "componentGroup": ".hidden",
+  "jcr:description": "One titled panel in an accordion that opens and closes.",
+  "componentGroup": "Layout Components",
+  "parentOnly": true,
   "sling:resourceSuperType": "kestros/commons/components/content-area",
   "container": true,
   "kes:allowedComponents": [

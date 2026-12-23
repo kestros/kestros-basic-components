@@ -18,6 +18,7 @@
 
 package io.kestros.cms.components.basic.core.content.card;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.kestros.cms.assets.api.exceptions.AssetRetrievalException;
 import io.kestros.cms.assets.api.models.Asset;
 import io.kestros.cms.assets.api.services.AssetRetrievalService;
@@ -37,7 +38,7 @@ import io.kestros.cms.components.basic.core.content.buttongroup.KestrosButtonGro
 import io.kestros.cms.components.basic.core.content.heading.KestrosHeadingImpl;
 import io.kestros.cms.components.basic.core.content.image.KestrosImageImpl;
 import io.kestros.cms.sitebuilding.api.models.BaseContentPage;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -48,6 +49,11 @@ import org.slf4j.LoggerFactory;
 /**
  * Implementation of the card element.
  */
+@SuppressFBWarnings(value = "SPP_FIELD_COULD_BE_STATIC",
+        justification = "Raised for the fields imagePath and layout, which are never assigned or "
+                + "read. Clearing it means deleting them, which a cleanup card does not do "
+                + "(D-CMS-040); fb-contrib reports it per class, so it cannot sit on the fields. "
+                + "Removal is filed as a follow-up.")
 public class KestrosCardImpl extends BaseContainerSyntheticResource implements KestrosCard {
 
   private static final Logger LOG = LoggerFactory.getLogger(KestrosCardImpl.class);
@@ -80,7 +86,8 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
           @Nonnull BaseSlingModelDataSource dataSource,
           @Nonnull String resourcePrefix,
           @Nullable String forcedResourceName) throws ComponentConfigurationException {
-    this(page, buttonText, dataSource, resourcePrefix, forcedResourceName, null);
+    super(dataSource, resourcePrefix, forcedResourceName);
+    configureFromPage(page, buttonText, dataSource, forcedResourceName, null);
   }
 
   /**
@@ -88,8 +95,8 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
    * can show the asset's own title and description.
    *
    * <p>Callers that have an {@link AssetRetrievalService} should use this constructor. The
-   * five-argument one delegates here with a null service, which is why cards built by callers
-   * without one lose the asset's title and description.
+   * five-argument one builds the same card with a null service, which is why cards built by
+   * callers without one lose the asset's title and description.
    *
    * @param page Page to build the card from.
    * @param buttonText Text for the card's button, or null for no button.
@@ -107,12 +114,32 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
           @Nullable AssetRetrievalService assetRetrievalService)
           throws ComponentConfigurationException {
     super(dataSource, resourcePrefix, forcedResourceName);
+    configureFromPage(page, buttonText, dataSource, forcedResourceName, assetRetrievalService);
+  }
 
+  /**
+   * Builds the card's elements from a page. Both constructors call this rather than one delegating
+   * to the other, so the six-argument constructor's only callers are the data sources that use it.
+   *
+   * @param page Page to build the card from.
+   * @param buttonText Text for the card's button, or null for no button.
+   * @param dataSource Data source the card belongs to.
+   * @param forcedResourceName Forced resource name, or null.
+   * @param assetRetrievalService Service used to look up the image's asset, or null.
+   */
+  private void configureFromPage(final BaseContentPage page, @Nullable final String buttonText,
+          @Nonnull final BaseSlingModelDataSource dataSource,
+          @Nullable final String forcedResourceName,
+          @Nullable final AssetRetrievalService assetRetrievalService) {
     this.assetRetrievalService = assetRetrievalService;
 
     this.description = page.getDisplayDescription();
     try {
-      this.title = new KestrosHeadingImpl(page.getDisplayTitle(), "h2",
+      // The level comes from the list. A card built from a page has no resource of its own to
+      // carry an override, so hardcoding it here made the list's authored Heading Level do nothing
+      // on Child Pages and Tag Search.
+      this.title = new KestrosHeadingImpl(page.getDisplayTitle(),
+              CardHeadingType.resolveFromList(dataSource.getResource()),
               dataSource, "title", "titleElement");
     } catch (final ComponentConfigurationException e) {
       this.title = null;
@@ -132,7 +159,7 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
     }
     try {
       if (StringUtils.isNotBlank(buttonText)) {
-        List<KestrosButton> buttons = Arrays.asList(
+        List<KestrosButton> buttons = Collections.singletonList(
                 new KestrosButtonImpl(buttonText, LinkUtils.getLink(page.getPath()), null,
                         AnchorTarget.SAME_WINDOW, null, null, null, null, false,
                         dataSource,
@@ -154,8 +181,8 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
    * does not resolve, and the caller must not have to guard the getters separately.
    */
   static final class AssetText {
-    private final String title;
-    private final String description;
+    final String title;
+    final String description;
 
     AssetText(@Nullable final String title, @Nullable final String description) {
       this.title = title;
@@ -186,10 +213,10 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
     try {
       return new AssetText(asset.getTitle(), asset.getDescription());
     } catch (final RuntimeException e) {
-      final String safePath = LogUtils.forLog(page.getPath());
       LOG.warn("Resolved the asset for card image on {} but could not read its properties. {}: {} "
-              + "The image renders without the asset's title or description.", safePath,
-              e.getClass().getSimpleName(), LogUtils.forLog(e.getMessage()), e);
+              + "The image renders without the asset's title or description.",
+              LogUtils.forLog(page.getPath()), e.getClass().getSimpleName(),
+              LogUtils.forLog(e.getMessage()));
       return new AssetText(null, null);
     }
   }
@@ -225,16 +252,15 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
     } catch (final AssetRetrievalException e) {
       LOG.warn("Unable to resolve asset {} for card image on {}. {} The image renders without the "
               + "asset's title or description.", LogUtils.forLog(imagePath), safePath,
-              LogUtils.forLog(e.getMessage()), e);
+              LogUtils.forLog(e.getMessage()));
       return null;
     } catch (final RuntimeException e) {
-      // A card that cannot resolve its asset must still render. CardListChildPagesDataSource wraps
-      // anything escaping this constructor in a RuntimeException, which loses the WHOLE card list -
-      // so one unreadable asset would blank the page rather than drop one caption.
+      // A card that cannot resolve its asset must still render. CardListChildPagesDataSource used
+      // to wrap anything escaping this constructor in a RuntimeException, which lost the WHOLE card
+      // list - so one unreadable asset would blank the page rather than drop one caption.
       LOG.warn("Unexpected failure resolving asset {} for card image on {}. {}: {} The image "
               + "renders without the asset's title or description.", LogUtils.forLog(imagePath),
-              safePath,
-              e.getClass().getSimpleName(), LogUtils.forLog(e.getMessage()), e);
+              safePath, e.getClass().getSimpleName(), LogUtils.forLog(e.getMessage()));
       return null;
     }
   }

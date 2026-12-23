@@ -26,13 +26,13 @@
             "jcr:primaryType": "nt:unstructured",
             "text": "h1",
             "value": "h1",
-            "selected": true
+            "selected": false
           },
           "h2": {
             "jcr:primaryType": "nt:unstructured",
             "text": "h2",
             "value": "h2",
-            "selected": false
+            "selected": true
           },
           "h3": {
             "jcr:primaryType": "nt:unstructured",
@@ -75,7 +75,9 @@
         "resourceTypes": [
           "kes:Asset"
         ],
-        "includePaths": ["/content/assets"]
+        "includePaths": [
+          "/content/assets"
+        ]
       },
       "label": {
         "jcr:primaryType": "nt:unstructured",

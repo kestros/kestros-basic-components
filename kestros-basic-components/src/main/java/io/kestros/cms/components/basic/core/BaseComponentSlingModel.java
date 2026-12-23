@@ -20,14 +20,16 @@ package io.kestros.cms.components.basic.core;
 
 import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.sitebuilding.api.models.BaseComponent;
+import javax.annotation.Nonnull;
 
 /**
  * Baseline Sling Model for components that render as basic component elements.
  */
 public abstract class BaseComponentSlingModel extends BaseComponent implements
         KestrosBasicComponentElement {
+  @Nonnull
   @Override
   public Boolean isSynthetic() {
-    return false;
+    return Boolean.FALSE;
   }
 }

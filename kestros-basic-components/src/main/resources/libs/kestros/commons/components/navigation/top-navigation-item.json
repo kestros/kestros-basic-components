@@ -1,8 +1,9 @@
 {
   "jcr:primaryType": "kes:ComponentType",
   "jcr:title": "Top Navigation Item",
-  "jcr:description": "",
-  "componentGroup": ".hidden",
+  "jcr:description": "One link in a top navigation bar.",
+  "componentGroup": "Navigation Components",
+  "parentOnly": true,
   "sling:resourceSuperType": "kestros/commons/components/content-area",
   "editable": true,
   "container": false,

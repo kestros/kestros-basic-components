@@ -18,8 +18,11 @@
 
 package io.kestros.cms.components.basic.core.structure.accordion;
 
+import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.components.basic.api.structure.KestrosAccordionPanel;
-import io.kestros.cms.components.basic.core.BaseSlingModelDataSource;
+import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import org.apache.sling.api.SlingHttpServletRequest;
@@ -30,8 +33,36 @@ import org.apache.sling.models.annotations.Model;
  * Datasource that builds an accordion panel from the resource it is adapted from.
  */
 @Model(adaptables = {SlingHttpServletRequest.class, Resource.class})
-public class AccordionPanelStaticDataSource extends BaseSlingModelDataSource
+public class AccordionPanelStaticDataSource extends BaseContainerSlingModelDataSource
     implements KestrosAccordionPanel {
+
+  /**
+   * The panel resource's own children: JCR children for an authored panel, and the child
+   * components a code-built panel carries on its synthetic resource.
+   *
+   * @return The panel's child resources.
+   */
+  @Nonnull
+  @Override
+  public List<Resource> getChildren() {
+    List<Resource> children = new ArrayList<>();
+    for (Resource child : getResource().getChildren()) {
+      children.add(child);
+    }
+    return children;
+  }
+
+  /**
+   * Always empty: the panel's children are read from its resource by {@link #getChildren()}.
+   *
+   * @return An empty list.
+   */
+  @Nonnull
+  @Override
+  public List<KestrosBasicComponentElement> getChildElements() {
+    return new ArrayList<>();
+  }
+
   @Nullable
   @Override
   public String getTitle() {
@@ -41,13 +72,13 @@ public class AccordionPanelStaticDataSource extends BaseSlingModelDataSource
   @Nonnull
   @Override
   public Boolean isExpanded() {
-    return getResource().getValueMap().get("panelExpanded", false);
+    return getResource().getValueMap().get("panelExpanded", Boolean.FALSE);
   }
 
   @Nonnull
   @Override
   public Boolean isDisabled() {
-    return getResource().getValueMap().get("panelDisabled", false);
+    return getResource().getValueMap().get("panelDisabled", Boolean.FALSE);
   }
 
   @Nullable

@@ -56,6 +56,8 @@ public class ButtonGroupStaticDataSource extends BaseContainerSlingModelDataSour
    *
    * @return Variations applied to the buttons in the group.
    */
+  @Nonnull
+  @Override
   public List<ComponentVariation> getButtonVariations() {
     try {
       return getElementVariations("buttonVariations", KestrosButton.RESOURCE_TYPE);

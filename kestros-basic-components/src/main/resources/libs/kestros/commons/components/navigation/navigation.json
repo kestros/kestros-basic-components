@@ -10,7 +10,7 @@
   "kes:allowedComponents": [
     "!type:container",
     "*navigation-item*",
-    "*!top-navigation-item*"
+    "!*top-navigation-item*"
   ],
   "nested": {
     "jcr:primaryType": "nt:unstructured",
