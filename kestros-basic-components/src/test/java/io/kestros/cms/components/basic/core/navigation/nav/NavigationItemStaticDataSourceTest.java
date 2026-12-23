@@ -77,6 +77,63 @@ public class NavigationItemStaticDataSourceTest {
         children.get(0).getNavigationItems().get(0).getResource().getPath());
   }
 
+  @Test
+  public void testIsActiveWhenTheItemLinksToTheRequestedPage() {
+    assertEquals(Boolean.TRUE, requestedItem("/content/sites/site/page.html",
+        "/content/sites/site/page.html").isActive());
+  }
+
+  @Test
+  public void testIsActiveWhenTheHrefHasNoExtension() {
+    assertEquals(Boolean.TRUE, requestedItem("/content/sites/site/page.html",
+        "/content/sites/site/page").isActive());
+  }
+
+  @Test
+  public void testIsActiveWhenTheItemLinksToAnotherPage() {
+    assertEquals(Boolean.FALSE, requestedItem("/content/sites/site/page.html",
+        "/content/sites/site/other.html").isActive());
+  }
+
+  @Test
+  public void testIsActiveWhenTheItemLinksToTheSectionAboveThePage() {
+    assertEquals(Boolean.FALSE, requestedItem("/content/sites/site/section/page.html",
+        "/content/sites/site/section.html").isActive());
+  }
+
+  @Test
+  public void testIsActiveWhenTheHrefIsAHash() {
+    assertEquals(Boolean.FALSE, requestedItem("/content/sites/site/page.html", "#").isActive());
+  }
+
+  @Test
+  public void testIsActiveWhenThereIsNoHref() {
+    assertEquals(Boolean.FALSE, requestedItem("/content/sites/site/page.html", null).isActive());
+  }
+
+  @Test
+  public void testIsActiveWhenThereIsNoRequest() {
+    Map<String, Object> properties = itemProperties("Page");
+    properties.put("href", "/content/sites/site/page.html");
+    Resource item = context.create().resource("/content/nav/no-request", properties);
+
+    assertEquals(Boolean.FALSE, item.adaptTo(NavigationItemStaticDataSource.class).isActive());
+  }
+
+  private NavigationItemStaticDataSource requestedItem(String requestedPath, String href) {
+    Map<String, Object> properties = itemProperties("Page");
+    if (href != null) {
+      properties.put("href", href);
+    }
+    Resource item = context.create().resource("/content/nav/requested", properties);
+    context.request().setPathInfo(requestedPath);
+    context.request().setResource(item);
+    NavigationItemStaticDataSource dataSource = context.request().adaptTo(
+        NavigationItemStaticDataSource.class);
+    assertNotNull(dataSource);
+    return dataSource;
+  }
+
   private Resource synthetic(String path, Map<String, Resource> children) {
     Resource resource = new SyntheticResource(context.resourceResolver(), path,
         KestrosNavigationItem.RESOURCE_TYPE);

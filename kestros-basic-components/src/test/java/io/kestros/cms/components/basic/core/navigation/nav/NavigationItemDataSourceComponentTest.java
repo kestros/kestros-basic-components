@@ -77,4 +77,36 @@ public class NavigationItemDataSourceComponentTest extends BaseDataSourceCompone
   public void testGetNavigationItemLinksReturnsChildrenFromDataSource() {
     assertEquals(3, navigationItem.getNavigationItemLinks().size());
   }
+
+  @Test
+  public void testIsActiveWhenTheItemLinksToTheRequestedPage() {
+    assertEquals(Boolean.TRUE, requestedItem("item-current", "/content/sites/page.html")
+        .isActive());
+  }
+
+  @Test
+  public void testIsActiveWhenTheItemLinksToAnotherPage() {
+    assertEquals(Boolean.FALSE, requestedItem("item-other", "/content/sites/other.html")
+        .isActive());
+  }
+
+  @Test
+  public void testIsActiveWhenTheHrefIsAHash() {
+    assertEquals(Boolean.FALSE, requestedItem("item-hash", "#").isActive());
+  }
+
+  private NavigationItemDataSourceComponent requestedItem(String name, String href) {
+    Map<String, Object> properties = new HashMap<>();
+    properties.put("sling:resourceType", KestrosNavigationItem.RESOURCE_TYPE);
+    properties.put("kes:datasource", "default");
+    properties.put("href", href);
+    Resource itemResource = context.create().resource(
+        "/content/sites/page/child-3/jcr:content/nav/" + name, properties);
+    context.request().setPathInfo("/content/sites/page.html");
+    context.request().setResource(itemResource);
+    NavigationItemDataSourceComponent item = context.request().adaptTo(
+        NavigationItemDataSourceComponent.class);
+    assertNotNull(item);
+    return item;
+  }
 }
