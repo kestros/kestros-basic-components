@@ -1,3 +1,21 @@
+/*
+ *      Copyright (C) 2020  Kestros, Inc.
+ *
+ *     This program is free software: you can redistribute it and/or modify
+ *     it under the terms of the GNU General Public License as published by
+ *     the Free Software Foundation, either version 3 of the License, or
+ *     (at your option) any later version.
+ *
+ *     This program is distributed in the hope that it will be useful,
+ *     but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *     GNU General Public License for more details.
+ *
+ *     You should have received a copy of the GNU General Public License
+ *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ */
+
 package io.kestros.cms.components.basic.core.content.heading;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -16,6 +34,9 @@ import org.apache.sling.models.annotations.injectorspecific.Self;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Datasource that builds a heading from the title of the page being rendered.
+ */
 @Model(adaptables = {SlingHttpServletRequest.class, Resource.class})
 public class HeadingPageTitleDataSource extends HeadingStaticDataSource {
   private static final Logger LOG = LoggerFactory.getLogger(HeadingPageTitleDataSource.class);
@@ -31,6 +52,8 @@ public class HeadingPageTitleDataSource extends HeadingStaticDataSource {
    * no adapter, so each step is guarded.
    *
    * @return The current or containing page, or null when none can be resolved.
+   * @throws IllegalStateException The title is set to override the inherited one and there is no
+   *     request.
    */
   @Nullable
   @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
@@ -68,6 +91,11 @@ public class HeadingPageTitleDataSource extends HeadingStaticDataSource {
     return currentPage != null ? currentPage.getDisplayTitle() : null;
   }
 
+  /**
+   * Whether the configured title replaces the one inherited from the page.
+   *
+   * @return Whether the configured title replaces the one inherited from the page.
+   */
   @Nonnull
   public Boolean isOverrideInheritedTitle() {
     return getResource().getValueMap().get("overrideInheritedTitle", Boolean.FALSE);
