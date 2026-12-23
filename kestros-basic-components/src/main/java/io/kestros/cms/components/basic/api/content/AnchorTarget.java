@@ -70,23 +70,6 @@ public enum AnchorTarget {
   }
 
   /**
-   * Lowercases the ASCII letters in a value and leaves every other character alone.
-   *
-   * @param value Value to fold.
-   * @return The value with A-Z folded to a-z.
-   */
-  @Nonnull
-  private static String toAsciiLowerCase(@Nonnull final String value) {
-    final char[] characters = value.toCharArray();
-    for (int index = 0; index < characters.length; index++) {
-      if (characters[index] >= 'A' && characters[index] <= 'Z') {
-        characters[index] += 'a' - 'A';
-      }
-    }
-    return new String(characters);
-  }
-
-  /**
    * Looks up the AnchorTarget enum based on a boolean indicating if it should open in a new
    * window.
    *
@@ -121,6 +104,23 @@ public enum AnchorTarget {
       }
     }
     return target;
+  }
+
+  /**
+   * Lowercases the ASCII letters in a value and leaves every other character alone.
+   *
+   * @param value Value to fold.
+   * @return The value with A-Z folded to a-z.
+   */
+  @Nonnull
+  private static String toAsciiLowerCase(@Nonnull final String value) {
+    final char[] characters = value.toCharArray();
+    for (int index = 0; index < characters.length; index++) {
+      if (characters[index] >= 'A' && characters[index] <= 'Z') {
+        characters[index] += 'a' - 'A';
+      }
+    }
+    return new String(characters);
   }
 
   /**

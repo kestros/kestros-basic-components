@@ -52,6 +52,8 @@ public class HeadingPageTitleDataSource extends HeadingStaticDataSource {
    * no adapter, so each step is guarded.
    *
    * @return The current or containing page, or null when none can be resolved.
+   * @throws IllegalStateException The title is set to override the inherited one and there is no
+   *     request.
    */
   @Nullable
   @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
