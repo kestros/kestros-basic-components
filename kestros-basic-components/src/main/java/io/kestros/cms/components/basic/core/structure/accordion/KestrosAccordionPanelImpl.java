@@ -78,7 +78,7 @@ public class KestrosAccordionPanelImpl extends BaseContainerSyntheticResource
    * @param forcedResourceName Resource name to use, if any.
    * @throws ComponentConfigurationException The panel could not be configured.
    */
-  public KestrosAccordionPanelImpl(
+  KestrosAccordionPanelImpl(
       @Nonnull String title,
       @Nonnull Boolean expanded,
       @Nonnull Boolean disabled,
