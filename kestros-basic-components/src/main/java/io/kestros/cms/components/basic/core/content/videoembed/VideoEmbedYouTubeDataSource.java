@@ -69,18 +69,23 @@ public class VideoEmbedYouTubeDataSource extends BaseSlingModelDataSource
       return null;
     }
 
+    // The allow list's fullscreen entry grants fullscreen on its own, whatever the allowfullscreen
+    // attribute says, so both follow the Allow Full Screen field: with it always in the list,
+    // turning the field off still let the video go fullscreen.
+    final boolean allowFullscreen = isAllowFullscreen();
     return String.format(
             "<iframe src=\"%s\" " +
                     "        style=\"width:100%%;height:100%%;border:0;\" " +
                     "        %s " +
                     "        allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; "
                     + "gyroscope; "
-                    + "picture-in-picture; fullscreen\" "
+                    + "picture-in-picture%s\" "
                     +
                     "        referrerpolicy=\"strict-origin-when-cross-origin\">" +
                     "</iframe>",
             src,
-            isAllowFullscreen() ? "allowfullscreen" : ""
+            allowFullscreen ? "allowfullscreen" : "",
+            allowFullscreen ? "; fullscreen" : ""
     );
   }
 
