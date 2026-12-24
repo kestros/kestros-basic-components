@@ -304,12 +304,12 @@ public class CardPageDataSourceTest extends BaseDataSourceTest {
   }
 
   @Test
-  public void testGetCardHrefIsThePageWithoutAButtonLabel() {
-    assertEquals(cardPageDataSource.getPage().getPath() + ".html", cardPageDataSource.getCardHref());
+  public void testGetLinkHrefIsThePageWithoutAButtonLabel() {
+    assertEquals(cardPageDataSource.getPage().getPath() + ".html", cardPageDataSource.getLinkHref());
   }
 
   @Test
-  public void testGetCardHrefWhenThereIsNoPage() {
-    assertNull(adaptWith(new HashMap<>(), "card-no-page-href").getCardHref());
+  public void testGetLinkHrefWhenThereIsNoPage() {
+    assertNull(adaptWith(new HashMap<>(), "card-no-page-href").getLinkHref());
   }
 }

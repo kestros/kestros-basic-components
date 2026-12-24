@@ -36,9 +36,9 @@ public class CardStaticDataSource extends BaseContainerSlingModelDataSource impl
    */
   @Nullable
   @Override
-  public String getCardHref() {
-    final String cardHref = getResource().getValueMap().get("cardHref", String.class);
-    return StringUtils.isNotBlank(cardHref) ? cardHref : KestrosCard.super.getCardHref();
+  public String getLinkHref() {
+    final String linkHref = getResource().getValueMap().get("linkHref", String.class);
+    return StringUtils.isNotBlank(linkHref) ? linkHref : KestrosCard.super.getLinkHref();
   }
 
   @Nullable

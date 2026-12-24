@@ -43,8 +43,8 @@ public class CardDataSourceComponent extends
 
   @Nullable
   @Override
-  public String getCardHref() {
-    return getComponentData().getCardHref();
+  public String getLinkHref() {
+    return getComponentData().getLinkHref();
   }
 
   @Nullable

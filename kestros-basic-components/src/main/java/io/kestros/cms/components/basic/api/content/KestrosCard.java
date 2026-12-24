@@ -117,7 +117,7 @@ public interface KestrosCard extends KestrosContainerElement {
    * @return Where the card leads, or null when it leads nowhere.
    */
   @Nullable
-  default String getCardHref() {
+  default String getLinkHref() {
     final KestrosButton primaryButton = getPrimaryButton();
     return primaryButton == null ? null : primaryButton.getHref();
   }
