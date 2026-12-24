@@ -41,6 +41,11 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
   private String description;
   private String imagePath;
   private String layout;
+  /**
+   * The page the card was made from, or null when it was not made from one.
+   */
+  @Nullable
+  private String pageHref;
   private KestrosImage image;
   private KestrosButtonGroup buttonGroup;
   /**
@@ -103,6 +108,7 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
     this.assetRetrievalService = assetRetrievalService;
 
     this.description = page.getDisplayDescription();
+    this.pageHref = LinkUtils.getLink(page.getPath());
     try {
       // The level comes from the list. A card built from a page has no resource of its own to
       // carry an override, so hardcoding it here made the list's authored Heading Level do nothing
@@ -269,6 +275,12 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
   @Override
   public KestrosButtonGroup getButtonGroupElement() {
     return buttonGroup;
+  }
+
+  @Nullable
+  @Override
+  public String getCardHref() {
+    return pageHref != null ? pageHref : KestrosCard.super.getCardHref();
   }
 
 }

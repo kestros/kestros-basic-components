@@ -295,4 +295,11 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
     cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
     assertNotNull(cardStaticDataSource.getRequestAttributes());
   }
+
+  @Test
+  public void testGetCardHrefWhenTheCardLeadsNowhere() {
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertNull(cardStaticDataSource.getCardHref());
+  }
 }

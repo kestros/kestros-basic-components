@@ -31,6 +31,16 @@ public class CardStaticDataSource extends BaseContainerSlingModelDataSource impl
     return getResource().getValueMap().get("description", String.class);
   }
 
+  /**
+   * A card in a list is read back from a resource that carries where the card leads.
+   */
+  @Nullable
+  @Override
+  public String getCardHref() {
+    final String cardHref = getResource().getValueMap().get("cardHref", String.class);
+    return StringUtils.isNotBlank(cardHref) ? cardHref : KestrosCard.super.getCardHref();
+  }
+
   @Nullable
   @Override
   public KestrosHeading getTitleElement() {
