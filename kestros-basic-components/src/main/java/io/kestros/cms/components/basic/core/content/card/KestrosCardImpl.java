@@ -114,12 +114,15 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
       this.title = null;
     }
     final AssetText assetText = readAssetTextForPage(page);
+    // The page this card stands for. The image links to it as well as the button: a list with no
+    // Button Text otherwise rendered cards with no link to their page at all (#2754).
+    final String pageLink = LinkUtils.getLink(page.getPath());
     try {
       this.image = new KestrosImageImpl(page.getImagePath(),
               assetText.title,
               assetText.description,
               assetText.title,
-              null, null, null, AnchorTarget.SAME_WINDOW,
+              pageLink, null, null, AnchorTarget.SAME_WINDOW,
               dataSource,
               "image",
               "imageElement", this.assetRetrievalService);
@@ -129,7 +132,7 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
     try {
       if (StringUtils.isNotBlank(buttonText)) {
         List<KestrosButton> buttons = Collections.singletonList(
-                new KestrosButtonImpl(buttonText, LinkUtils.getLink(page.getPath()), null,
+                new KestrosButtonImpl(buttonText, pageLink, null,
                         AnchorTarget.SAME_WINDOW, null, null, null, null, false,
                         dataSource,
                         "button", forcedResourceName));
