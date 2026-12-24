@@ -3,6 +3,7 @@ package io.kestros.cms.components.basic.core;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.Mockito.doReturn;
@@ -82,6 +83,22 @@ public class BaseSlingModelDataSourceTest extends BaseDataSourceTest {
     alert = resource.adaptTo(AlertStaticDataSource.class);
     assertNotNull(alert.getCurrentOrContainingPage());
     assertEquals("/content/sites/test", alert.getCurrentOrContainingPage().getPath());
+  }
+
+  @Test
+  public void testGetCurrentOrContainingPageOfABuiltElementIsThePageItWasBuiltFor() {
+    resource = context.create().resource("/content/sites/test/jcr:content/list", properties);
+    alert = context.create().resource("/synthetics/content/sites/test/jcr:content/list/card-1",
+        properties).adaptTo(AlertStaticDataSource.class);
+    assertNotNull(alert.getCurrentOrContainingPage());
+    assertEquals("/content/sites/test", alert.getCurrentOrContainingPage().getPath());
+  }
+
+  @Test
+  public void testGetCurrentOrContainingPageOfABuiltElementWhosePageIsGone() {
+    alert = context.create().resource("/synthetics/content/sites/gone/jcr:content/list/card-1",
+        properties).adaptTo(AlertStaticDataSource.class);
+    assertNull(alert.getCurrentOrContainingPage());
   }
 
   @Test
