@@ -257,8 +257,8 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
 
   @Nullable
   @Override
-  public String getCardHref() {
-    return pageHref != null ? pageHref : KestrosCard.super.getCardHref();
+  public String getLinkHref() {
+    return pageHref != null ? pageHref : KestrosCard.super.getLinkHref();
   }
 
 }

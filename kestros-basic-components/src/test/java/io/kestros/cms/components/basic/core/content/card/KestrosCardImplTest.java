@@ -324,7 +324,7 @@ public class KestrosCardImplTest extends BaseSyntheticTest {
             "card", "noButtonCard", null);
 
     assertNull(pageCard.getPrimaryButton());
-    assertEquals("/content/pages/page.html", pageCard.getCardHref());
+    assertEquals("/content/pages/page.html", pageCard.getLinkHref());
   }
 
   /**
@@ -338,7 +338,7 @@ public class KestrosCardImplTest extends BaseSyntheticTest {
             "/content/page-card-parent").adaptTo(CardStaticDataSource.class);
 
     assertNotNull(readBack);
-    assertEquals("/content/pages/page.html", readBack.getCardHref());
+    assertEquals("/content/pages/page.html", readBack.getLinkHref());
     // A button group reads an href on the card itself as a button with no text.
     assertNull(readBack.getResource().getValueMap().get("href"));
   }
@@ -352,7 +352,7 @@ public class KestrosCardImplTest extends BaseSyntheticTest {
             new KestrosButtonGroupImpl(Collections.singletonList(button), dataSource,
                     "buttonGroup", "buttonGroupElement"), dataSource, "card", "buttonCard");
 
-    assertEquals("/content/elsewhere.html", buttonCard.getCardHref());
+    assertEquals("/content/elsewhere.html", buttonCard.getLinkHref());
   }
 
   @Test
@@ -360,6 +360,6 @@ public class KestrosCardImplTest extends BaseSyntheticTest {
     KestrosCardImpl plainCard = new KestrosCardImpl("Description", null, null, null,
             newDataSource(), "card", "plainCard");
 
-    assertNull(plainCard.getCardHref());
+    assertNull(plainCard.getLinkHref());
   }
 }

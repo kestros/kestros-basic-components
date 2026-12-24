@@ -71,7 +71,7 @@ public class CardPageDataSource extends BaseContainerSlingModelDataSource implem
 
   @Nullable
   @Override
-  public String getCardHref() {
+  public String getLinkHref() {
     final BaseContentPage currentPage = getPage();
     return currentPage != null ? LinkUtils.getLink(currentPage.getPath()) : null;
   }
