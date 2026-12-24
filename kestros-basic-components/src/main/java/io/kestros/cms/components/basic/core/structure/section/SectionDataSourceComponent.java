@@ -27,4 +27,15 @@ public class SectionDataSourceComponent
   public String getBackgroundImage() {
     return getComponentData().getBackgroundImage();
   }
+
+  @Override
+  public boolean isParallax() {
+    return getComponentData().isParallax();
+  }
+
+  @Nullable
+  @Override
+  public String getParallaxSpeed() {
+    return getComponentData().getParallaxSpeed();
+  }
 }

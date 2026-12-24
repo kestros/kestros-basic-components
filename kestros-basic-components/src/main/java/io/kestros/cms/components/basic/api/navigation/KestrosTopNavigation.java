@@ -35,6 +35,17 @@ public interface KestrosTopNavigation extends KestrosContainerElement {
   @Nullable
   String getBrandName();
 
+  /**
+   * Link target for the brand (logo and name). Layouts read this instead of the raw
+   * {@code brandHref} property (D-CMS-146).
+   *
+   * @return Link target for the brand, or null when none is set.
+   */
+  @Nullable
+  default String getBrandHref() {
+    return null;
+  }
+
   @Nullable
   KestrosImage getImageElement();
 
