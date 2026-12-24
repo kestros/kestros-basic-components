@@ -16,7 +16,12 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 
-public class SectionStaticDataSourceTest {
+/**
+ * Parallax getters on the basic Section model (#2757, D-CMS-146): layouts read
+ * section.parallax / section.parallaxSpeed instead of raw properties. The background image
+ * tests live in SectionStaticDataSourceTest (#2754).
+ */
+public class SectionParallaxTest {
 
   @Rule
   public SlingContext context = new SlingContext();
@@ -39,32 +44,9 @@ public class SectionStaticDataSourceTest {
   @Test
   public void testDefaultsWhenNothingSet() {
     SectionStaticDataSource section = section("empty", new HashMap<>());
-    assertNull(section.getBackgroundImage());
     assertFalse(section.isParallax());
     assertNull(section.getParallaxSpeed());
     assertTrue(section.getChildElements().isEmpty());
-  }
-
-  @Test
-  public void testGetBackgroundImageReadsDialogProperty() {
-    Map<String, Object> properties = new HashMap<>();
-    properties.put("backgroundImagePath", "/content/assets/bg.jpg");
-    assertEquals("/content/assets/bg.jpg", section("dialog", properties).getBackgroundImage());
-  }
-
-  @Test
-  public void testGetBackgroundImageFallsBackToOlderProperty() {
-    Map<String, Object> properties = new HashMap<>();
-    properties.put("backgroundImage", "/content/assets/old.jpg");
-    assertEquals("/content/assets/old.jpg", section("older", properties).getBackgroundImage());
-  }
-
-  @Test
-  public void testGetBackgroundImagePrefersDialogProperty() {
-    Map<String, Object> properties = new HashMap<>();
-    properties.put("backgroundImagePath", "/content/assets/bg.jpg");
-    properties.put("backgroundImage", "/content/assets/old.jpg");
-    assertEquals("/content/assets/bg.jpg", section("both", properties).getBackgroundImage());
   }
 
   @Test

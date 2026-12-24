@@ -18,12 +18,13 @@ public class SectionStaticDataSource extends BaseContainerSlingModelDataSource
   @Override
   public String getBackgroundImage() {
     // todo look up asset.
-    // The section dialog writes backgroundImagePath; backgroundImage is the older name.
-    String path = getResource().getValueMap().get("backgroundImagePath", String.class);
-    if (path != null) {
-      return path;
-    }
     return getResource().getValueMap().get("backgroundImage", String.class);
+  }
+
+  @Nonnull
+  @Override
+  public List<KestrosBasicComponentElement> getChildElements() {
+    return List.of();
   }
 
   @Override
@@ -35,11 +36,5 @@ public class SectionStaticDataSource extends BaseContainerSlingModelDataSource
   @Override
   public String getParallaxSpeed() {
     return getResource().getValueMap().get("parallaxSpeed", String.class);
-  }
-
-  @Nonnull
-  @Override
-  public List<KestrosBasicComponentElement> getChildElements() {
-    return List.of();
   }
 }

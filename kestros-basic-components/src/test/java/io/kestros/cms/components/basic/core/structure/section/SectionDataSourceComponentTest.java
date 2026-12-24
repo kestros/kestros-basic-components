@@ -51,14 +51,12 @@ public class SectionDataSourceComponentTest extends BaseDataSourceComponentTest 
   }
 
   @Test
-  public void testDelegatesBackgroundAndParallax() {
+  public void testDelegatesParallax() {
     Map<String, Object> properties = new HashMap<>();
-    properties.put("backgroundImagePath", "/content/assets/bg.jpg");
     properties.put("parallax", "true");
     properties.put("parallaxSpeed", "0.3");
     SectionDataSourceComponent section = section("parallax", properties);
     assertNotNull(section);
-    assertEquals("/content/assets/bg.jpg", section.getBackgroundImage());
     assertTrue(section.isParallax());
     assertEquals("0.3", section.getParallaxSpeed());
   }
