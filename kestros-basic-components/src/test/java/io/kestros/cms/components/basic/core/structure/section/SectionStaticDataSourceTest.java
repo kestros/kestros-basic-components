@@ -24,8 +24,17 @@ public class SectionStaticDataSourceTest extends BaseDataSourceTest {
   public void doComponentSetup() throws AssetCollectionRetrievalException {
   }
 
+  @Test
   @Override
   public void testToSyntheticResource() throws AssetCollectionRetrievalException {
+    properties.put("backgroundImagePath", "/content/assets/dialog.png");
+
+    Resource syntheticResource = sectionAt("/content/section/synthetic")
+        .toSyntheticResource(context.resourceResolver(), "/parent");
+
+    assertEquals("/synthetics/parent/synthetic", syntheticResource.getPath());
+    assertEquals("/content/assets/dialog.png",
+        syntheticResource.getValueMap().get("backgroundImage", String.class));
   }
 
   private SectionStaticDataSource sectionAt(String path) {

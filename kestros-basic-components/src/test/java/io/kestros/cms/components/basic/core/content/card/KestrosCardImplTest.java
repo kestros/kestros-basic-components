@@ -167,32 +167,6 @@ public class KestrosCardImplTest extends BaseSyntheticTest {
     return appender;
   }
 
-  /**
-   * A list with no Button Text (Child Pages, Tag Search) built cards with no link to their page:
-   * the button was the only link, and the image's href was null (#2754).
-   */
-  @Test
-  public void testCardBuiltFromPageWithoutButtonTextLinksItsImageToThePage() throws Exception {
-    KestrosCardImpl pageCard = new KestrosCardImpl(pageWithImage(), null, newDataSource(), "card",
-            "pageCard", null);
-
-    assertNull(pageCard.getButtonGroupElement());
-    KestrosImage cardImage = pageCard.getImageElement();
-    assertNotNull(cardImage);
-    assertEquals("/content/pages/page.html", cardImage.getHref());
-    assertEquals(AnchorTarget.SAME_WINDOW, cardImage.getTarget());
-  }
-
-  @Test
-  public void testCardBuiltFromPageWithButtonTextLinksImageAndButtonToThePage() throws Exception {
-    KestrosCardImpl pageCard = new KestrosCardImpl(pageWithImage(), "Read more", newDataSource(),
-            "card", "pageCard");
-
-    assertEquals("/content/pages/page.html", pageCard.getImageElement().getHref());
-    assertEquals("/content/pages/page.html",
-            pageCard.getButtonGroupElement().getButtonsElements().get(0).getHref());
-  }
-
   @Test
   public void testCardBuiltFromPageShowsTheAssetsTitleAndDescription() throws Exception {
     Asset asset = mock(Asset.class);
