@@ -42,6 +42,12 @@ public class TopNavigationStaticDataSource extends BaseContainerSlingModelDataSo
 
   @Nullable
   @Override
+  public String getBrandHref() {
+    return getResource().getValueMap().get("brandHref", String.class);
+  }
+
+  @Nullable
+  @Override
   public KestrosImage getImageElement() {
     Resource imageResource = getResource().getChild("imageElement");
     if (imageResource != null) {
