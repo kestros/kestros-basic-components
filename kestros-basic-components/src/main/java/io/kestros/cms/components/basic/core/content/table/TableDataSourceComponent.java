@@ -1,13 +1,11 @@
 package io.kestros.cms.components.basic.core.content.table;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.kestros.cms.components.basic.api.table.KestrosTable;
 import io.kestros.cms.components.basic.api.table.KestrosTableHeader;
 import io.kestros.cms.components.basic.api.table.KestrosTableRow;
 import io.kestros.cms.components.basic.core.BaseContainerDataSourceComponent;
 import java.util.List;
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
@@ -15,38 +13,6 @@ import org.apache.sling.models.annotations.Model;
 @Model(adaptables = {SlingHttpServletRequest.class, Resource.class})
 public class TableDataSourceComponent extends BaseContainerDataSourceComponent<KestrosTable>
     implements KestrosTable {
-
-  private KestrosTable tableData;
-
-  /**
-   * The table's data. A table whose {@code kes:datasource} names a datasource the table component
-   * does not offer (one since removed from it, #2751) renders as the static table instead of
-   * failing the page.
-   *
-   * @return The table's data.
-   */
-  @JsonIgnore
-  @Nullable
-  @Override
-  public KestrosTable getComponentData() {
-    if (tableData == null) {
-      tableData = getDataSource() != null ? super.getComponentData() : getStaticFallback();
-    }
-    return tableData;
-  }
-
-  @Nullable
-  private KestrosTable getStaticFallback() {
-    final Resource resource = getResource();
-    if (resource == null) {
-      return null;
-    }
-    final SlingHttpServletRequest request = getRequest();
-    if (request != null) {
-      return request.adaptTo(TableStaticDataSource.class);
-    }
-    return resource.adaptTo(TableStaticDataSource.class);
-  }
 
   @Nonnull
   @Override
