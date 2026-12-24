@@ -16,11 +16,13 @@ import io.kestros.cms.assets.api.exceptions.AssetRetrievalException;
 import io.kestros.cms.assets.api.models.Asset;
 import io.kestros.cms.assets.api.services.AssetRetrievalService;
 import io.kestros.cms.components.basic.api.content.AnchorTarget;
+import io.kestros.cms.components.basic.api.content.KestrosButton;
 import io.kestros.cms.components.basic.api.content.KestrosButtonGroup;
 import io.kestros.cms.components.basic.api.content.KestrosHeading;
 import io.kestros.cms.components.basic.api.content.KestrosImage;
 import io.kestros.cms.components.basic.api.exceptions.ComponentConfigurationException;
 import io.kestros.cms.components.basic.core.BaseSyntheticTest;
+import io.kestros.cms.components.basic.core.content.button.KestrosButtonImpl;
 import io.kestros.cms.components.basic.core.content.buttongroup.KestrosButtonGroupImpl;
 import io.kestros.cms.components.basic.core.content.heading.KestrosHeadingImpl;
 import io.kestros.cms.components.basic.core.content.image.KestrosImageImpl;
@@ -28,6 +30,7 @@ import io.kestros.cms.components.basic.core.lists.cardlist.CardListStaticDataSou
 import io.kestros.cms.componenttypes.api.models.ComponentVariation;
 import io.kestros.cms.sitebuilding.api.models.BaseContentPage;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -310,5 +313,53 @@ public class KestrosCardImplTest extends BaseSyntheticTest {
 
     assertNotNull(pageCard.getTitleElement());
     assertEquals("h2", pageCard.getTitleElement().getHeadingType());
+  }
+
+  /**
+   * Without button text a page card has no button, and used to lead nowhere at all.
+   */
+  @Test
+  public void testCardBuiltFromPageLeadsToThePageWithoutAButton() throws Exception {
+    KestrosCardImpl pageCard = new KestrosCardImpl(pageWithImage(), null, newDataSource(),
+            "card", "noButtonCard", null);
+
+    assertNull(pageCard.getPrimaryButton());
+    assertEquals("/content/pages/page.html", pageCard.getLinkHref());
+  }
+
+  /**
+   * A list renders each card from its resource, so the link has to survive that trip.
+   */
+  @Test
+  public void testPageCardStillLeadsToThePageWhenReadBackFromItsResource() throws Exception {
+    KestrosCardImpl pageCard = new KestrosCardImpl(pageWithImage(), null, newDataSource(),
+            "card", "readBackCard", null);
+    CardStaticDataSource readBack = pageCard.toSyntheticResource(context.resourceResolver(),
+            "/content/page-card-parent").adaptTo(CardStaticDataSource.class);
+
+    assertNotNull(readBack);
+    assertEquals("/content/pages/page.html", readBack.getLinkHref());
+    // A button group reads an href on the card itself as a button with no text.
+    assertNull(readBack.getResource().getValueMap().get("href"));
+  }
+
+  @Test
+  public void testCardNotBuiltFromPageLeadsWhereItsButtonDoes() throws Exception {
+    CardListStaticDataSource dataSource = newDataSource();
+    KestrosButton button = new KestrosButtonImpl("Read more", "/content/elsewhere.html", null,
+            AnchorTarget.SAME_WINDOW, null, null, null, null, false, dataSource, "button", null);
+    KestrosCardImpl buttonCard = new KestrosCardImpl("Description", null, null,
+            new KestrosButtonGroupImpl(Collections.singletonList(button), dataSource,
+                    "buttonGroup", "buttonGroupElement"), dataSource, "card", "buttonCard");
+
+    assertEquals("/content/elsewhere.html", buttonCard.getLinkHref());
+  }
+
+  @Test
+  public void testCardWithNoPageAndNoButtonLeadsNowhere() throws Exception {
+    KestrosCardImpl plainCard = new KestrosCardImpl("Description", null, null, null,
+            newDataSource(), "card", "plainCard");
+
+    assertNull(plainCard.getLinkHref());
   }
 }

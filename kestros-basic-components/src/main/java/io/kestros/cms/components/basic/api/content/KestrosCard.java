@@ -107,6 +107,21 @@ public interface KestrosCard extends KestrosContainerElement {
     return null;
   }
 
+  /**
+   * Where the card leads. Layouts use this to link the card's title or image. A card made from a
+   * page leads to that page; any other card leads where its first button does.
+   *
+   * <p>Not called {@code href}: the name is written onto the card's resource, and a button group
+   * reads an {@code href} there as a button of its own.
+   *
+   * @return Where the card leads, or null when it leads nowhere.
+   */
+  @Nullable
+  default String getLinkHref() {
+    final KestrosButton primaryButton = getPrimaryButton();
+    return primaryButton == null ? null : primaryButton.getHref();
+  }
+
   @Nonnull
   @Override
   default List<KestrosBasicComponentElement> getChildElements() {
