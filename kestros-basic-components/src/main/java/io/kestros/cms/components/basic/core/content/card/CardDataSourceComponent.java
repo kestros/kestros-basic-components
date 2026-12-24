@@ -43,6 +43,12 @@ public class CardDataSourceComponent extends
 
   @Nullable
   @Override
+  public String getCardHref() {
+    return getComponentData().getCardHref();
+  }
+
+  @Nullable
+  @Override
   public KestrosImage getImageElement() {
     if (image == null) {
       image = getComponentData().getImageElement();
