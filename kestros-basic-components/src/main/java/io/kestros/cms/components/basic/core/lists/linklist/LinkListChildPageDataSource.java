@@ -100,7 +100,7 @@ public class LinkListChildPageDataSource extends BaseContainerSlingModelDataSour
     for (BaseContentPage page : pages) {
       try {
         links.add(new KestrosLinkImpl(page.getDisplayTitle(),
-            LinkUtils.getLink(page.getPath()),
+            LinkUtils.getLink(page.getPath(), getResource()),
             null,
             getTarget(),
             null,

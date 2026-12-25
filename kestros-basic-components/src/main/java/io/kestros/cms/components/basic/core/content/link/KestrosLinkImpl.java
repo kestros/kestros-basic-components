@@ -29,7 +29,7 @@ public class KestrosLinkImpl extends BaseSyntheticResource implements KestrosLin
       throws ComponentConfigurationException {
     super(dataSource, resourcePrefix, forcedResourceName);
     this.text = page.getDisplayTitle();
-    this.href = LinkUtils.getLink(page.getPath());
+    this.href = LinkUtils.getLink(page.getPath(), dataSource.getResource());
     this.target = AnchorTarget.SAME_WINDOW;
   }
 
