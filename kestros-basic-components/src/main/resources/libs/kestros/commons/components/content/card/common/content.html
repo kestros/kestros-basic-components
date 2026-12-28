@@ -24,7 +24,7 @@
          alt="${card.imageElement.altText}"
          title="${card.imageElement.imageTitle}"/>
     <figcaption data-sly-test="${card.imageElement.caption}">${card.imageElement.caption}</figcaption>
-    <sly data-sly-test="${card.titleElement}">${card.titleElement.headingText}</sly>
+    <h2 data-sly-test="${card.titleElement.headingText}" data-sly-element="${card.titleElement.headingType}">${card.titleElement.headingText}</h2>
     <p data-sly-test="${card.description}">${card.description}</p>
     <sly data-sly-test="${card.buttonGroupElement}" data-sly-resource="${card.buttonGroupElement}"/>
 </div>
