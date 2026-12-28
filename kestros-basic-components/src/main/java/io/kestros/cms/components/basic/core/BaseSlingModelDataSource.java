@@ -163,13 +163,7 @@ public abstract class BaseSlingModelDataSource
 
   public UiFramework getUiFramework() {
     try {
-      if (slingHttpServletRequest != null) {
-        return slingHttpServletRequest.adaptTo(ComponentRequestContext.class).getCurrentPage()
-            .getTheme().getUiFramework();
-      } else {
-        return getResource().adaptTo(BaseComponent.class).getContainingPage().getTheme()
-            .getUiFramework();
-      }
+      return getCurrentOrContainingPage().getTheme().getUiFramework();
     } catch (Exception e) {
       throw new RuntimeException(e);
     }

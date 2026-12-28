@@ -153,4 +153,24 @@ public class BaseSlingModelDataSourceTest extends BaseDataSourceTest {
     alert = context.request().adaptTo(AlertStaticDataSource.class);
     assertNotNull(alert.getComponentUiFrameworkViewRetrievalService());
   }
+
+  @Test
+  public void testGetUiFrameworkOfABuiltElementIsThatOfThePageItWasBuiltFor() {
+    resource = context.create().resource("/content/sites/test/jcr:content/list", properties);
+    alert = context.create().resource("/synthetics/content/sites/test/jcr:content/list/card-1",
+        properties).adaptTo(AlertStaticDataSource.class);
+    assertNotNull(alert.getUiFramework());
+  }
+
+  @Test
+  public void testGetUiFrameworkOfABuiltElementOnADynamicPage() {
+    resource = context.create().resource("/content/sites/test/jcr:content/list", properties);
+    context.request().setServletPath("/teams/harborside.html");
+    context.request().setPathInfo(null);
+    context.request().setResource(
+        context.create().resource("/synthetics/content/sites/test/jcr:content/list/card-1",
+            properties));
+    alert = context.request().adaptTo(AlertStaticDataSource.class);
+    assertNotNull(alert.getUiFramework());
+  }
 }
