@@ -3,10 +3,13 @@ package io.kestros.cms.components.basic.core.structure.accordion;
 import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.components.basic.api.structure.KestrosAccordionPanel;
 import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
@@ -40,6 +43,24 @@ public class AccordionPanelStaticDataSource extends BaseContainerSlingModelDataS
   @Override
   public List<KestrosBasicComponentElement> getChildElements() {
     return new ArrayList<>();
+  }
+
+  /**
+   * The panel's id on the page. An accordion uses it to open and close this panel and no other, so
+   * a panel without a stored id gets one made from its path: the same on every load, different for
+   * every panel, and free of the characters a CSS selector cannot hold.
+   *
+   * @return The stored id, or one made from the panel's path.
+   */
+  @Nonnull
+  @Override
+  public String getId() {
+    final String storedId = super.getId();
+    if (StringUtils.isNotBlank(storedId)) {
+      return storedId;
+    }
+    return "panel-" + UUID.nameUUIDFromBytes(
+        getResource().getPath().getBytes(StandardCharsets.UTF_8));
   }
 
   @Nullable
