@@ -1,7 +1,25 @@
+/*
+ *      Copyright (C) 2020  Kestros, Inc.
+ *
+ *     This program is free software: you can redistribute it and/or modify
+ *     it under the terms of the GNU General Public License as published by
+ *     the Free Software Foundation, either version 3 of the License, or
+ *     (at your option) any later version.
+ *
+ *     This program is distributed in the hope that it will be useful,
+ *     but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *     GNU General Public License for more details.
+ *
+ *     You should have received a copy of the GNU General Public License
+ *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ */
+
 package io.kestros.cms.components.basic.core.content.image;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.kestros.cms.assets.api.exceptions.AssetRetrievalException;
 import io.kestros.cms.assets.api.models.Asset;
 import io.kestros.cms.assets.api.services.AssetRetrievalService;
@@ -20,6 +38,9 @@ import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.models.annotations.injectorspecific.OSGiService;
 
+/**
+ * Implementation of the image element.
+ */
 public class KestrosImageImpl extends BaseSyntheticResource implements KestrosImage {
   @OSGiService
   private ComponentVariationRetrievalService componentVariationRetrievalService;
@@ -36,6 +57,23 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
   private AnchorTarget target;
   private AssetRetrievalService assetRetrievalService;
 
+  /**
+   * Builds an image from the values it is given.
+   *
+   * @param imagePath Path to the image asset.
+   * @param altText Alternative text for the image.
+   * @param caption Caption rendered beneath the image.
+   * @param imageTitle Title shown for the image.
+   * @param href Destination the image links to.
+   * @param ariaLabel ARIA label for the image link.
+   * @param anchorTitle Title attribute for the image link.
+   * @param target Target attribute for the image link.
+   * @param dataSource Datasource the element is built by.
+   * @param resourcePrefix Prefix for the path of the synthetic resource.
+   * @param forcedResourceName Name to force on the synthetic resource.
+   * @param assetRetrievalService Service the image asset is looked up through.
+   * @throws ComponentConfigurationException The element could not be configured.
+   */
   @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
       justification = "Message kept word for word from the base branch: adding context changes "
           + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
@@ -64,6 +102,16 @@ public class KestrosImageImpl extends BaseSyntheticResource implements KestrosIm
     }
   }
 
+  /**
+   * Builds an image from the properties of the given resource.
+   *
+   * @param resource Resource the image properties are read from.
+   * @param dataSource Datasource the element is built by.
+   * @param resourcePrefix Prefix for the path of the synthetic resource.
+   * @param forcedResourceName Name to force on the synthetic resource.
+   * @param assetRetrievalService Service the image asset is looked up through.
+   * @throws ComponentConfigurationException The element could not be configured.
+   */
   @SuppressFBWarnings(value = "WEM_WEAK_EXCEPTION_MESSAGING",
       justification = "Message kept word for word from the base branch: adding context changes "
           + "wording people see, which a cleanup card does not do (D-CMS-040). Follow-up #2589.")
