@@ -3,6 +3,7 @@ package io.kestros.cms.components.basic.core;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
 import io.kestros.cms.components.basic.core.content.alert.AlertStaticDataSource;
@@ -81,12 +82,11 @@ public class BaseSlingModelDataSourceTest extends BaseDataSourceTest {
     assertEquals("/content/sites/test", alert.getCurrentOrContainingPage().getPath());
   }
 
-  /** On 0.10.x an element with no page around it fails, as it always has; 0.11.0 returns null. */
-  @Test(expected = RuntimeException.class)
+  @Test
   public void testGetCurrentOrContainingPageOfABuiltElementWhosePageIsGone() {
     alert = context.create().resource("/synthetics/content/sites/gone/jcr:content/list/card-1",
         properties).adaptTo(AlertStaticDataSource.class);
-    alert.getCurrentOrContainingPage();
+    assertNull(alert.getCurrentOrContainingPage());
   }
 
   @Test

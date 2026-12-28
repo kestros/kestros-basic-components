@@ -69,7 +69,13 @@ public abstract class BaseSlingModelDataSource
     return slingHttpServletRequest;
   }
 
+  /**
+   * Page the component is being rendered on, or the page that contains it.
+   *
+   * @return Page the component is being rendered on, or null when neither can be resolved.
+   */
   @JsonIgnore
+  @Nullable
   public BaseContentPage getCurrentOrContainingPage() {
     BaseContentPage currentPage = null;
     if (slingHttpServletRequest != null) {
@@ -86,7 +92,7 @@ public abstract class BaseSlingModelDataSource
           currentPage = component.getContainingPage();
         }
       } catch (NoValidAncestorException e) {
-        throw new RuntimeException(e);
+        return null;
       }
     }
     return currentPage;
