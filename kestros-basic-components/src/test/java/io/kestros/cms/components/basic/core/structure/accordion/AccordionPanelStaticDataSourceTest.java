@@ -1,7 +1,9 @@
 package io.kestros.cms.components.basic.core.structure.accordion;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import io.kestros.cms.components.basic.api.content.KestrosText;
@@ -9,8 +11,10 @@ import io.kestros.cms.components.basic.core.BaseDataSourceTest;
 import io.kestros.cms.components.basic.core.SyntheticResourceWrapper;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.apache.sling.api.resource.Resource;
 import org.junit.Test;
 
@@ -101,5 +105,59 @@ public class AccordionPanelStaticDataSourceTest extends BaseDataSourceTest {
   @Test
   public void testGetTitle() {
     assertEquals("Authored Panel", panelDataSource.getTitle());
+  }
+
+  private String idOfPanelAt(final String path, final String storedId) {
+    Map<String, Object> panelProperties = new HashMap<>();
+    panelProperties.put("id", storedId);
+    Resource resource = storedId == null ? context.create().resource(path)
+        : context.create().resource(path, panelProperties);
+    return idOf(resource);
+  }
+
+  private String idOf(final Resource resource) {
+    context.request().setResource(resource);
+    return context.request().adaptTo(AccordionPanelStaticDataSource.class).getId();
+  }
+
+  /** Bootstrap uses the id in a selector, and the path holds characters a selector cannot. */
+  @Test
+  public void testGetIdIsValidInACssSelectorWhenNoneIsStored() {
+    String id = panelDataSource.getId();
+    assertNotNull(id);
+    assertTrue(id, id.matches("[A-Za-z][A-Za-z0-9_-]*"));
+  }
+
+  @Test
+  public void testGetIdIsTheSameOnEveryLoad() {
+    String id = panelDataSource.getId();
+    assertNotNull(id);
+    assertEquals(id, idOf(context.resourceResolver().getResource(
+        "/content/page/jcr:content/accordion/panel-1")));
+  }
+
+  @Test
+  public void testGetIdDiffersBetweenPanels() {
+    String accordionPath = "/content/page/jcr:content/accordion";
+    Set<String> ids = new HashSet<>();
+    ids.add(panelDataSource.getId());
+    ids.add(idOfPanelAt(accordionPath + "/panel-2", null));
+    // Same panel name in a second accordion.
+    ids.add(idOfPanelAt(accordionPath + "-2/panel-1", null));
+    // Same text once the separators are dropped.
+    ids.add(idOfPanelAt(accordionPath + "/2-panel-1", null));
+    assertEquals(4, ids.size());
+  }
+
+  @Test
+  public void testGetIdKeepsAStoredId() {
+    assertEquals("my-panel",
+        idOfPanelAt("/content/page/jcr:content/accordion/panel-with-id", "my-panel"));
+  }
+
+  @Test
+  public void testGetIdWhenTheStoredIdIsBlank() {
+    assertNotEquals("",
+        idOfPanelAt("/content/page/jcr:content/accordion/panel-blank-id", " ").trim());
   }
 }

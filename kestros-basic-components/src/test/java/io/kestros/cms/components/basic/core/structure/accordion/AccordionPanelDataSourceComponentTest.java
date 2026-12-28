@@ -1,6 +1,7 @@
 package io.kestros.cms.components.basic.core.structure.accordion;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
@@ -85,5 +86,29 @@ public class AccordionPanelDataSourceComponentTest extends BaseDataSourceCompone
     List<Resource> childResources = component.getChildren();
     assertEquals(1, childResources.size());
     assertEquals("Body", childResources.get(0).getValueMap().get("text", String.class));
+  }
+
+  private String idOfCodeBuiltPanel(final Resource accordion, final String name)
+      throws ComponentConfigurationException {
+    context.request().setResource(accordion);
+    CardListStaticDataSource dataSource = context.request().adaptTo(CardListStaticDataSource.class);
+    KestrosAccordionPanelImpl panel = new KestrosAccordionPanelImpl("Code Panel", false, false,
+        "Code Panel", dataSource, "accordionPanel", name);
+    context.request().setResource(
+        panel.toSyntheticResource(context.resourceResolver(), accordion.getPath()));
+    return context.request().adaptTo(AccordionPanelDataSourceComponent.class).getId();
+  }
+
+  @Test
+  public void testGetIdWhenCodeBuilt() throws ComponentConfigurationException {
+    Resource first = context.create().resource("/content/sites/page/jcr:content/lorem-1");
+    Resource second = context.create().resource("/content/sites/page/jcr:content/lorem-2");
+
+    String id = idOfCodeBuiltPanel(first, "lorem-panel-0");
+
+    assertNotNull(id);
+    assertEquals(id, idOfCodeBuiltPanel(first, "lorem-panel-0"));
+    assertNotEquals(id, idOfCodeBuiltPanel(first, "lorem-panel-1"));
+    assertNotEquals(id, idOfCodeBuiltPanel(second, "lorem-panel-0"));
   }
 }
