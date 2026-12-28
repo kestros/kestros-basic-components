@@ -3,6 +3,8 @@ package io.kestros.cms.components.basic.core.structure.accordion;
 import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.components.basic.api.structure.KestrosAccordionPanel;
 import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
+import io.kestros.cms.componenttypes.api.exceptions.InvalidComponentTypeException;
+import io.kestros.cms.sitebuilding.api.models.BaseComponent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -16,19 +18,35 @@ public class AccordionPanelStaticDataSource extends BaseContainerSlingModelDataS
     implements KestrosAccordionPanel {
 
   /**
-   * The panel resource's own children: JCR children for an authored panel, and the child
-   * components a code-built panel carries on its synthetic resource.
+   * The panel resource's own child components: JCR children for an authored panel, and the child
+   * components a code-built panel carries on its synthetic resource. A child with no component
+   * type is left out, since it cannot be rendered.
    *
-   * @return The panel's child resources.
+   * @return The panel's child component resources.
    */
   @Nonnull
   @Override
   public List<Resource> getChildren() {
     List<Resource> children = new ArrayList<>();
     for (Resource child : getResource().getChildren()) {
-      children.add(child);
+      if (hasComponentType(child)) {
+        children.add(child);
+      }
     }
     return children;
+  }
+
+  private static boolean hasComponentType(@Nonnull Resource child) {
+    BaseComponent component = child.adaptTo(BaseComponent.class);
+    if (component == null) {
+      return false;
+    }
+    try {
+      component.getComponentType();
+      return true;
+    } catch (InvalidComponentTypeException e) {
+      return false;
+    }
   }
 
   /**

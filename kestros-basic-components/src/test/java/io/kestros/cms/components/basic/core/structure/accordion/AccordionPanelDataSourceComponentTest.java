@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNotNull;
 
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
 import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
+import io.kestros.cms.components.basic.api.content.KestrosText;
 import io.kestros.cms.components.basic.api.exceptions.ComponentConfigurationException;
 import io.kestros.cms.components.basic.api.structure.KestrosAccordionPanel;
 import io.kestros.cms.components.basic.core.BaseDataSourceComponentTest;
@@ -29,12 +30,15 @@ public class AccordionPanelDataSourceComponentTest extends BaseDataSourceCompone
 
   @Override
   public void doComponentSetup() throws AssetCollectionRetrievalException {
+    context.create().resource(KestrosText.RESOURCE_TYPE, "jcr:primaryType",
+        "kes:ComponentType");
     properties.put("sling:resourceType", KestrosAccordionPanel.RESOURCE_TYPE);
     properties.put("kes:datasource", "default");
     properties.put("panelTitle", "Authored Panel");
     Resource resource = context.create().resource(
         "/content/sites/page/jcr:content/accordion/panel-1", properties);
     Map<String, Object> textProperties = new HashMap<>();
+    textProperties.put("sling:resourceType", KestrosText.RESOURCE_TYPE);
     textProperties.put("text", "First");
     context.create().resource("/content/sites/page/jcr:content/accordion/panel-1/text-1",
         textProperties);
