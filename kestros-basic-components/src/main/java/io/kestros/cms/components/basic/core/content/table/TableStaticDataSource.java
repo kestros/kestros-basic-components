@@ -18,30 +18,14 @@ public class TableStaticDataSource extends BaseContainerSlingModelDataSource
   @Nonnull
   @Override
   public List<KestrosTableHeader> getHeaderElements() {
-    List<KestrosTableHeader> headers = new ArrayList<>();
-    for (Resource childResource : getResource().getChildren()) {
-      if (childResource.getResourceType().equals(KestrosTableHeader.RESOURCE_TYPE)) {
-        KestrosTableHeader header = childResource.adaptTo(TableHeaderStaticDataSource.class);
-        if (header != null) {
-          headers.add(header);
-        }
-      }
-    }
-    return new ArrayList<>(headers);
+    return new ArrayList<>(getChildrenAsType(KestrosTableHeader.RESOURCE_TYPE,
+        TableHeaderStaticDataSource.class));
   }
 
   @Nonnull
   @Override
   public List<KestrosTableRow> getRowElements() {
-    List<KestrosTableRow> rows = new ArrayList<>();
-    for (Resource childResource : getResource().getChildren()) {
-      if (childResource.getResourceType().equals(KestrosTableRow.RESOURCE_TYPE)) {
-        KestrosTableRow row = childResource.adaptTo(TableRowStaticDataSource.class);
-        if (row != null) {
-          rows.add(row);
-        }
-      }
-    }
-    return new ArrayList<>(rows);
+    return new ArrayList<>(getChildrenAsType(KestrosTableRow.RESOURCE_TYPE,
+        TableRowStaticDataSource.class));
   }
 }
