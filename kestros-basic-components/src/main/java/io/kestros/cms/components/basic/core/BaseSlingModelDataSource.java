@@ -28,6 +28,10 @@ import org.apache.sling.models.annotations.injectorspecific.Self;
 public abstract class BaseSlingModelDataSource
     extends BaseComponentElement implements KestrosBasicComponentElement {
 
+  private static final String SYNTHETICS_ROOT = "/synthetics";
+
+  private static final String PAGE_CONTENT = "/jcr:content";
+
   @Self
   @Optional
   private SlingHttpServletRequest slingHttpServletRequest;
@@ -65,7 +69,13 @@ public abstract class BaseSlingModelDataSource
     return slingHttpServletRequest;
   }
 
+  /**
+   * Page the component is being rendered on, or the page that contains it.
+   *
+   * @return Page the component is being rendered on, or null when neither can be resolved.
+   */
   @JsonIgnore
+  @Nullable
   public BaseContentPage getCurrentOrContainingPage() {
     BaseContentPage currentPage = null;
     if (slingHttpServletRequest != null) {
@@ -77,15 +87,37 @@ public abstract class BaseSlingModelDataSource
     }
     if (currentPage == null) {
       try {
-        BaseComponent component = getResource().adaptTo(BaseComponent.class);
+        BaseComponent component = getAuthoredResource().adaptTo(BaseComponent.class);
         if (component != null) {
           currentPage = component.getContainingPage();
         }
       } catch (NoValidAncestorException e) {
-        throw new RuntimeException(e);
+        return null;
       }
     }
     return currentPage;
+  }
+
+  /**
+   * This data source's Resource, or, for an element built by another data source, the content of
+   * the page that element was built for.
+   *
+   * <p>A built element lives under {@code /synthetics}, where no page can be found above it. On a
+   * dynamic page the address is no page either, so without this the element has no page at all.
+   *
+   * @return Resource to look for the containing page from.
+   */
+  @Nonnull
+  private Resource getAuthoredResource() {
+    final Resource ownResource = getResource();
+    final String path = ownResource.getPath();
+    final int contentIndex = path.indexOf(PAGE_CONTENT);
+    if (!path.startsWith(SYNTHETICS_ROOT + "/") || contentIndex < 0) {
+      return ownResource;
+    }
+    final Resource pageContent = ownResource.getResourceResolver().getResource(
+        path.substring(SYNTHETICS_ROOT.length(), contentIndex + PAGE_CONTENT.length()));
+    return pageContent == null ? ownResource : pageContent;
   }
 
 
@@ -137,13 +169,7 @@ public abstract class BaseSlingModelDataSource
 
   public UiFramework getUiFramework() {
     try {
-      if (slingHttpServletRequest != null) {
-        return slingHttpServletRequest.adaptTo(ComponentRequestContext.class).getCurrentPage()
-            .getTheme().getUiFramework();
-      } else {
-        return getResource().adaptTo(BaseComponent.class).getContainingPage().getTheme()
-            .getUiFramework();
-      }
+      return getCurrentOrContainingPage().getTheme().getUiFramework();
     } catch (Exception e) {
       throw new RuntimeException(e);
     }
