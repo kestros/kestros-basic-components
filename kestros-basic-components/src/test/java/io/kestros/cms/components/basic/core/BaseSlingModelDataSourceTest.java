@@ -3,6 +3,7 @@ package io.kestros.cms.components.basic.core;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
 import io.kestros.cms.components.basic.core.content.alert.AlertStaticDataSource;
@@ -73,6 +74,22 @@ public class BaseSlingModelDataSourceTest extends BaseDataSourceTest {
   }
 
   @Test
+  public void testGetCurrentOrContainingPageOfABuiltElementIsThePageItWasBuiltFor() {
+    resource = context.create().resource("/content/sites/test/jcr:content/list", properties);
+    alert = context.create().resource("/synthetics/content/sites/test/jcr:content/list/card-1",
+        properties).adaptTo(AlertStaticDataSource.class);
+    assertNotNull(alert.getCurrentOrContainingPage());
+    assertEquals("/content/sites/test", alert.getCurrentOrContainingPage().getPath());
+  }
+
+  @Test
+  public void testGetCurrentOrContainingPageOfABuiltElementWhosePageIsGone() {
+    alert = context.create().resource("/synthetics/content/sites/gone/jcr:content/list/card-1",
+        properties).adaptTo(AlertStaticDataSource.class);
+    assertNull(alert.getCurrentOrContainingPage());
+  }
+
+  @Test
   public void testGetResourceResolver() {
     resource = context.create().resource("/content/sites/test/jcr:content/alert/static/heading",
         properties);
@@ -135,5 +152,25 @@ public class BaseSlingModelDataSourceTest extends BaseDataSourceTest {
     context.request().setResource(resource);
     alert = context.request().adaptTo(AlertStaticDataSource.class);
     assertNotNull(alert.getComponentUiFrameworkViewRetrievalService());
+  }
+
+  @Test
+  public void testGetUiFrameworkOfABuiltElementIsThatOfThePageItWasBuiltFor() {
+    resource = context.create().resource("/content/sites/test/jcr:content/list", properties);
+    alert = context.create().resource("/synthetics/content/sites/test/jcr:content/list/card-1",
+        properties).adaptTo(AlertStaticDataSource.class);
+    assertNotNull(alert.getUiFramework());
+  }
+
+  @Test
+  public void testGetUiFrameworkOfABuiltElementOnADynamicPage() {
+    resource = context.create().resource("/content/sites/test/jcr:content/list", properties);
+    context.request().setServletPath("/teams/harborside.html");
+    context.request().setPathInfo(null);
+    context.request().setResource(
+        context.create().resource("/synthetics/content/sites/test/jcr:content/list/card-1",
+            properties));
+    alert = context.request().adaptTo(AlertStaticDataSource.class);
+    assertNotNull(alert.getUiFramework());
   }
 }
