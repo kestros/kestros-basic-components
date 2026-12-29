@@ -70,6 +70,13 @@ public class CardPageDataSource extends BaseContainerSlingModelDataSource implem
 
   @Nullable
   @Override
+  public String getLinkHref() {
+    final BaseContentPage currentPage = getPage();
+    return currentPage != null ? LinkUtils.getLink(currentPage.getPath()) : null;
+  }
+
+  @Nullable
+  @Override
   public KestrosImage getImageElement() {
     final BaseContentPage currentPage = getPage();
     if (currentPage == null || StringUtils.isEmpty(currentPage.getImagePath())) {
