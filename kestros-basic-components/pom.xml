@@ -85,6 +85,12 @@
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>io.kestros.cms</groupId>
+            <artifactId>kestros-site-administration-application2</artifactId>
+            <version>0.2.14-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
         <!-- Sling -->
         <dependency>
             <groupId>org.apache.sling</groupId>

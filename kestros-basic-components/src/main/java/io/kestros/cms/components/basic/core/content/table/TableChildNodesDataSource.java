@@ -72,7 +72,9 @@ public class TableChildNodesDataSource extends BaseContainerSlingModelDataSource
   /**
    * Reads a configured multi-value property. The authoring dialog stores {@code headers} and
    * {@code columns} as a single comma separated string, while content packages and tests supply a
-   * real multi-value property; both are accepted, and entries are trimmed.
+   * real multi-value property; both are accepted. A list the dialog has saved holds one comma
+   * separated entry, in which a comma can belong to a value (see {@link #splitSavedList}).
+   * Separated entries are trimmed.
    *
    * @param name property name to read.
    * @return the configured values, or null when the property is absent.
@@ -86,11 +88,41 @@ public class TableChildNodesDataSource extends BaseContainerSlingModelDataSource
     if (values.length != 1) {
       return values;
     }
-    final String[] split = values[0].split(",");
+    final boolean isList = getResource().getValueMap().get(name) instanceof Object[];
+    final String[] split = isList ? splitSavedList(values[0]) : values[0].split(",");
     for (int i = 0; i < split.length; i++) {
       split[i] = split[i].trim();
     }
     return split;
+  }
+
+  /**
+   * Takes apart the text the dialog text field (TextFieldDialogComponentContext) shows for a stored
+   * list. A comma after an odd number of backslashes belongs to the value, any other comma
+   * separates. Of the backslashes directly before a comma, half are kept.
+   *
+   * @param text Text to take apart.
+   * @return Values of the list.
+   */
+  @Nonnull
+  private static String[] splitSavedList(@Nonnull final String text) {
+    final List<String> values = new ArrayList<>();
+    final StringBuilder value = new StringBuilder();
+    int backslashes = 0;
+    for (final char character : text.toCharArray()) {
+      if (character == ',') {
+        value.setLength(value.length() - backslashes + backslashes / 2);
+      }
+      if (character == ',' && backslashes % 2 == 0) {
+        values.add(value.toString());
+        value.setLength(0);
+      } else {
+        value.append(character);
+      }
+      backslashes = character == '\\' ? backslashes + 1 : 0;
+    }
+    values.add(value.toString());
+    return values.toArray(new String[0]);
   }
 
   @Nonnull

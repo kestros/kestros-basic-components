@@ -4,9 +4,15 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import io.kestros.cms.components.basic.api.table.KestrosTable;
+import io.kestros.cms.components.basic.api.table.KestrosTableCell;
+import io.kestros.cms.components.basic.api.table.KestrosTableHeader;
 import io.kestros.cms.components.basic.core.BaseDataSourceTest;
+import io.kestros.cms.siteadministration.application2.dialog.fields.general.TextFieldDialogComponentContext;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.apache.sling.api.resource.Resource;
 import org.junit.Test;
 
@@ -14,6 +20,7 @@ public class TableChildNodesDataSourceTest extends BaseDataSourceTest {
 
   private TableChildNodesDataSource dataSource;
   private Resource resource;
+  private int configuredCount;
 
   @Override
   public void doComponentSetup() {
@@ -162,5 +169,71 @@ public class TableChildNodesDataSourceTest extends BaseDataSourceTest {
     assertEquals(3, csvDataSource.getRowElements().get(0).getCellElements().size());
     assertEquals("Harborside",
         csvDataSource.getRowElements().get(0).getCellElements().get(1).getText());
+  }
+
+  /**
+   * The Configure window shows a stored list as one text, and saving it unchanged leaves a list
+   * holding only that text. The table must keep its headers.
+   */
+  @Test
+  public void testGetHeaderElementsWhenListIsSavedUnchanged() {
+    for (String[] list : new String[][]{{"Pos", "Club", "Pts"}, {"Goals, for", "Pts"},
+        {"Goals\\", "Pts"}, {"Goals\\, for", "Pts"}, {"Pos", "", "Pts"}, {"Pos", "Club", ""}}) {
+      assertEquals(Arrays.asList(list), headersOf(list));
+      final String shown = shownInConfigureWindow("headers", list);
+      assertEquals(shown, Arrays.asList(list), headersOf(new String[] {shown}));
+    }
+  }
+
+  @Test
+  public void testGetRowElementsWhenListIsSavedUnchanged() {
+    final Map<String, Object> row = new HashMap<>();
+    row.put("goals, for", 7L);
+    row.put("pts", 45L);
+    context.create().resource("/content/data/goals/row1", row);
+    final String[] list = {"goals, for", "pts"};
+
+    assertEquals(Arrays.asList("7", "45"), cellsOf(list));
+    assertEquals(Arrays.asList("7", "45"),
+        cellsOf(new String[] {shownInConfigureWindow("columns", list)}));
+  }
+
+  /** A text that was never a list separates at every comma and keeps its backslashes. */
+  @Test
+  public void testGetHeaderElementsWhenTextHasBackslashes() {
+    assertEquals(Arrays.asList("Goals\\", "for", "Pts\\"), headersOf("Goals\\, for, Pts\\"));
+    assertEquals(Arrays.asList("Pos", "Club"), headersOf("Pos, Club,"));
+  }
+
+  private List<String> headersOf(final Object stored) {
+    return tableWith("headers", stored).getHeaderElements().stream()
+        .map(KestrosTableHeader::getText).collect(Collectors.toList());
+  }
+
+  private List<String> cellsOf(final Object stored) {
+    return tableWith("columns", stored).getRowElements().get(0).getCellElements().stream()
+        .map(KestrosTableCell::getText).collect(Collectors.toList());
+  }
+
+  private TableChildNodesDataSource tableWith(final String name, final Object stored) {
+    context.request().setResource(configured(name, stored));
+    return context.request().adaptTo(TableChildNodesDataSource.class);
+  }
+
+  /** The text a text field of the Configure window shows for a stored value. */
+  private String shownInConfigureWindow(final String name, final Object stored) {
+    final Map<String, Object> field = new HashMap<>();
+    field.put("name", name);
+    context.request().setResource(
+        context.create().resource("/field-" + configuredCount++, field));
+    context.requestPathInfo().setSuffix(configured(name, stored).getPath());
+    return context.request().adaptTo(TextFieldDialogComponentContext.class).getInitialValue();
+  }
+
+  private Resource configured(final String name, final Object stored) {
+    final Map<String, Object> props = new HashMap<>();
+    props.put("dataPath", "/content/data/goals");
+    props.put(name, stored);
+    return context.create().resource("/content/page/jcr:content/saved-" + configuredCount++, props);
   }
 }
