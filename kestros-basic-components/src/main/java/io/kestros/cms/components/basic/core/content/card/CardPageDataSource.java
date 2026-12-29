@@ -105,10 +105,13 @@ public class CardPageDataSource extends BaseContainerSlingModelDataSource implem
   @Nullable
   @Override
   public KestrosButtonGroup getButtonGroupElement() {
+    String text = getResource().getValueMap().get("buttonLabel", String.class);
+    if (StringUtils.isBlank(text)) {
+      return null;
+    }
     if (getPage() != null) {
       try {
         List<KestrosButton> buttons = new ArrayList<>();
-        String text = getResource().getValueMap().get("buttonLabel", String.class);
         String href = LinkUtils.getLink(getPage().getPath());
         String title = null;
         AnchorTarget target = AnchorTarget.SAME_WINDOW;

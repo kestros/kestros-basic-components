@@ -1,6 +1,7 @@
 package io.kestros.cms.components.basic.core.content.card;
 
 import io.kestros.cms.assets.api.services.AssetRetrievalService;
+import io.kestros.cms.components.basic.api.content.KestrosButton;
 import io.kestros.cms.components.basic.api.content.KestrosButtonGroup;
 import io.kestros.cms.components.basic.api.content.KestrosCard;
 import io.kestros.cms.components.basic.api.content.KestrosHeading;
@@ -10,6 +11,8 @@ import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
 import io.kestros.cms.components.basic.core.content.buttongroup.KestrosButtonGroupImpl;
 import io.kestros.cms.components.basic.core.content.heading.KestrosHeadingImpl;
 import io.kestros.cms.components.basic.core.content.image.KestrosImageImpl;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
@@ -73,11 +76,23 @@ public class CardStaticDataSource extends BaseContainerSlingModelDataSource impl
   @Override
   public KestrosButtonGroup getButtonGroupElement() {
     Resource buttonGroupResource = getResource().getChild("buttonGroupElement");
-    if (buttonGroupResource == null) {
-      buttonGroupResource = getResource();
-    }
     try {
-      return new KestrosButtonGroupImpl(buttonGroupResource,
+      if (buttonGroupResource != null) {
+        return new KestrosButtonGroupImpl(buttonGroupResource,
+                this, "buttonGroup", "buttonGroupElement");
+      }
+      // A link stored on the card without a button label would print an empty button.
+      List<KestrosButton> buttons = new ArrayList<>();
+      for (KestrosButton button : new KestrosButtonGroupImpl(getResource(),
+              this, "buttonGroup", "buttonGroupElement").getButtonsElements()) {
+        if (StringUtils.isNotBlank(button.getText())) {
+          buttons.add(button);
+        }
+      }
+      if (buttons.isEmpty()) {
+        return null;
+      }
+      return new KestrosButtonGroupImpl(buttons,
               this, "buttonGroup", "buttonGroupElement");
     } catch (ComponentConfigurationException e) {
       return null;
