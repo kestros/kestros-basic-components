@@ -40,7 +40,13 @@ public class KestrosButtonGroupImpl extends BaseContainerSyntheticResource imple
     this.buttons = new ArrayList<>();
     this.buttonVariations = dataSource.getElementVariations("button", KestrosButton.RESOURCE_TYPE);
     List<KestrosButton> buttons = new ArrayList<>();
+    // A component that holds its button itself, such as a card, can also store its title or image.
+    boolean isStoredOnComponent = buttonResource.getPath().equals(
+        dataSource.getResource().getPath());
     for (Resource childResource : buttonResource.getChildren()) {
+      if (isStoredOnComponent && !childResource.isResourceType(KestrosButton.RESOURCE_TYPE)) {
+        continue;
+      }
       buttons.add(new KestrosButtonImpl(childResource, dataSource,
           "button",
           childResource.getName()));
