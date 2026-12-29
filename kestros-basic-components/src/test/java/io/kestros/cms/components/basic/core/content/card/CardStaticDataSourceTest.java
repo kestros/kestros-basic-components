@@ -11,6 +11,7 @@ import io.kestros.cms.components.basic.api.content.KestrosButton;
 import io.kestros.cms.components.basic.api.content.KestrosCard;
 import io.kestros.cms.components.basic.api.content.KestrosHeading;
 import io.kestros.cms.components.basic.api.content.KestrosImage;
+import io.kestros.cms.components.basic.api.content.KestrosRichText;
 import io.kestros.cms.components.basic.core.BaseDataSourceTest;
 import java.util.HashMap;
 import java.util.List;
@@ -206,6 +207,48 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
   }
 
   @Test
+  public void testGetButtonGroupElementWhenHeadingIsStoredAsChild() {
+    context.request().setResource(createCardWithButton("/content/card/static/card-heading-child"));
+    context.create().resource("/content/card/static/card-heading-child/heading",
+            "sling:resourceType", KestrosHeading.RESOURCE_TYPE,
+            "headingText", "Stored Heading", "headingType", "h5");
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertOnlyTheCardsOwnButton();
+  }
+
+  @Test
+  public void testGetButtonGroupElementWhenTextIsStoredAsChild() {
+    context.request().setResource(createCardWithButton("/content/card/static/card-text-child"));
+    context.create().resource("/content/card/static/card-text-child/richtext",
+            "sling:resourceType", KestrosRichText.RESOURCE_TYPE, "text", "<p>Stored text</p>");
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertOnlyTheCardsOwnButton();
+  }
+
+  // The card's layout prints the stored button. A button group would print it a second time.
+  @Test
+  public void testGetButtonGroupElementWhenTitleAndButtonAreStoredAndCardHasNoLink() {
+    resource = context.create().resource("/content/card/static/card-title-button", properties);
+    context.request().setResource(resource);
+    createTitleAndButton("/content/card/static/card-title-button");
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertEquals("Stored Title", cardStaticDataSource.getTitleElement().getHeadingText());
+    assertNull(cardStaticDataSource.getButtonGroupElement());
+  }
+
+  @Test
+  public void testGetButtonGroupElementWhenTitleAndButtonAreStoredAndCardHasLink() {
+    context.request().setResource(createCardWithButton("/content/card/static/card-all"));
+    createTitleAndButton("/content/card/static/card-all");
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertOnlyTheCardsOwnButton();
+  }
+
+  @Test
   public void testGetButtonGroupElementWhenButtonsAreStoredOnCard() {
     context.request().setResource(createCardWithButton("/content/card/static/card-buttons"));
     context.create().resource("/content/card/static/card-buttons/first",
@@ -239,6 +282,15 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
     properties.put("text", "Read more");
     properties.put("href", "/content/site/page");
     return context.create().resource(path, properties);
+  }
+
+  private void createTitleAndButton(String cardPath) {
+    context.create().resource(cardPath + "/titleElement",
+            "sling:resourceType", KestrosHeading.RESOURCE_TYPE,
+            "headingText", "Stored Title", "headingType", "h4");
+    context.create().resource(cardPath + "/button",
+            "sling:resourceType", KestrosButton.RESOURCE_TYPE,
+            "text", "Stored Button", "href", "/stored");
   }
 
   private void assertOnlyTheCardsOwnButton() {
