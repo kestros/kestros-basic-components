@@ -4,14 +4,23 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import com.google.common.base.Function;
+import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.components.basic.api.table.KestrosTable;
 import io.kestros.cms.components.basic.api.table.KestrosTableHeader;
 import io.kestros.cms.components.basic.api.table.KestrosTableRow;
+import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
 import io.kestros.cms.components.basic.core.BaseDataSourceTest;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.apache.sling.api.resource.Resource;
 import org.junit.Test;
+import org.slf4j.LoggerFactory;
 
 public class TableStaticDataSourceTest extends BaseDataSourceTest {
 
@@ -88,20 +97,23 @@ public class TableStaticDataSourceTest extends BaseDataSourceTest {
 
   @Test
   public void testGetHeaderElementsWhenHeadersHaveTheShortType() {
-    createChild("header-1", "kestros/commons/components/content/table-header");
-    createChild("header-2", KestrosTableHeader.RESOURCE_TYPE);
+    createChild("name", "kestros/commons/components/content/table-header");
     createChild("row-1", "kestros/commons/components/content/table-row");
+    createChild("value", KestrosTableHeader.RESOURCE_TYPE);
+    createChild("comment", "kestros/commons/components/content/table-header");
 
-    assertEquals(2, dataSource.getHeaderElements().size());
+    assertEquals(List.of("name", "value", "comment"), getNames(dataSource.getHeaderElements()));
   }
 
   @Test
   public void testGetRowElementsWhenRowsHaveTheShortType() {
-    createChild("row-1", "kestros/commons/components/content/table-row");
-    createChild("row-2", KestrosTableRow.RESOURCE_TYPE);
+    createChild("second-row", "kestros/commons/components/content/table-row");
     createChild("header-1", "kestros/commons/components/content/table-header");
+    createChild("first-row", KestrosTableRow.RESOURCE_TYPE);
+    createChild("last-row", "kestros/commons/components/content/table-row");
 
-    assertEquals(2, dataSource.getRowElements().size());
+    assertEquals(List.of("second-row", "first-row", "last-row"),
+        getNames(dataSource.getRowElements()));
   }
 
   @Test
@@ -114,8 +126,8 @@ public class TableStaticDataSourceTest extends BaseDataSourceTest {
     createChild("row-1", "site/components/row");
     createChild("row-2", "site/components/row");
 
-    assertEquals(1, dataSource.getHeaderElements().size());
-    assertEquals(2, dataSource.getRowElements().size());
+    assertEquals(List.of("header-1"), getNames(dataSource.getHeaderElements()));
+    assertEquals(List.of("row-1", "row-2"), getNames(dataSource.getRowElements()));
   }
 
   @Test
@@ -128,8 +140,14 @@ public class TableStaticDataSourceTest extends BaseDataSourceTest {
     context.create().resource("/content/page/jcr:content/table/plain", "jcr:primaryType",
         "nt:unstructured");
 
-    assertEquals(1, dataSource.getHeaderElements().size());
-    assertEquals(2, dataSource.getRowElements().size());
+    assertEquals(List.of("header-1"), getNames(dataSource.getHeaderElements()));
+    assertEquals(List.of("row-1", "row-2"), getNames(dataSource.getRowElements()));
+  }
+
+  private static List<String> getNames(
+      final List<? extends KestrosBasicComponentElement> elements) {
+    return elements.stream().map(element -> element.getResource().getName()).collect(
+        Collectors.toList());
   }
 
   private void createChild(final String name, final String resourceType) {
@@ -168,6 +186,36 @@ public class TableStaticDataSourceTest extends BaseDataSourceTest {
 
     assertTrue(dataSource.getChildrenAsType(KestrosTableRow.RESOURCE_TYPE,
         TableRowStaticDataSource.class).isEmpty());
+  }
+
+  /** One child is not turned into a model: it is skipped and the log names it. */
+  @Test
+  public void testGetChildrenAsTypeWarnsWithThePathOfAChildThatCannotBeAdapted() {
+    createChild("row-1", KestrosTableRow.RESOURCE_TYPE);
+    createChild("broken", KestrosTableRow.RESOURCE_TYPE);
+    createChild("row-2", KestrosTableRow.RESOURCE_TYPE);
+    context.registerAdapter(Resource.class, KestrosTableRow.class,
+        (Function<Resource, KestrosTableRow>) child -> "broken".equals(child.getName()) ? null
+            : child.adaptTo(TableRowStaticDataSource.class));
+    final ch.qos.logback.classic.Logger logger =
+        (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(
+            BaseContainerSlingModelDataSource.class);
+    final ListAppender<ILoggingEvent> appender = new ListAppender<>();
+    appender.start();
+    logger.addAppender(appender);
+
+    final List<KestrosTableRow> rows;
+    try {
+      rows = dataSource.getChildrenAsType(KestrosTableRow.RESOURCE_TYPE, KestrosTableRow.class);
+    } finally {
+      logger.detachAppender(appender);
+    }
+
+    assertEquals(List.of("row-1", "row-2"), getNames(rows));
+    assertEquals(1, appender.list.size());
+    assertEquals(Level.WARN, appender.list.get(0).getLevel());
+    assertEquals("Skipping child /content/page/jcr:content/table/broken: it could not be adapted "
+        + "to KestrosTableRow.", appender.list.get(0).getFormattedMessage());
   }
 
   @Test
