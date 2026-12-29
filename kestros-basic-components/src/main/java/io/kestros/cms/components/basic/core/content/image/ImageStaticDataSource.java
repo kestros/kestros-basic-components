@@ -51,7 +51,7 @@ public class ImageStaticDataSource extends BaseSlingModelDataSource implements K
   @Nullable
   @Override
   public String getHref() {
-    return LinkUtils.getLink(getResource().getValueMap().get("href", String.class));
+    return LinkUtils.readLink(getResource(), "href");
   }
 
   @Nullable

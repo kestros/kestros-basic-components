@@ -129,7 +129,8 @@ public class KestrosCardImpl extends BaseContainerSyntheticResource implements K
     try {
       if (StringUtils.isNotBlank(buttonText)) {
         List<KestrosButton> buttons = Collections.singletonList(
-                new KestrosButtonImpl(buttonText, LinkUtils.getLink(page.getPath()), null,
+                new KestrosButtonImpl(buttonText, LinkUtils.getLink(page.getPath(),
+                        dataSource.getResource()), null,
                         AnchorTarget.SAME_WINDOW, null, null, null, null, false,
                         dataSource,
                         "button", forcedResourceName));

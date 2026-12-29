@@ -21,7 +21,7 @@ public class LinkStaticDataSource extends BaseSlingModelDataSource implements Ke
   @Nullable
   @Override
   public String getHref() {
-    return LinkUtils.getLink(getResource().getValueMap().get("href", String.class));
+    return LinkUtils.readLink(getResource(), "href");
   }
 
   @Nonnull

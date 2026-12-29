@@ -6,6 +6,7 @@ import io.kestros.cms.components.basic.api.content.KestrosButton;
 import io.kestros.cms.components.basic.api.exceptions.ComponentConfigurationException;
 import io.kestros.cms.components.basic.core.BaseSlingModelDataSource;
 import io.kestros.cms.components.basic.core.BaseSyntheticResource;
+import io.kestros.cms.components.basic.core.LinkUtils;
 import io.kestros.cms.componenttypes.api.models.ComponentVariation;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -57,7 +58,8 @@ public class KestrosButtonImpl extends BaseSyntheticResource implements KestrosB
     super(dataSource, resourcePrefix,
         forcedResourceName);
     this.text = resource.getValueMap().get("text", String.class);
-    this.href = resource.getValueMap().get("href", String.class);
+    final String storedHref = resource.getValueMap().get("href", String.class);
+    this.href = LinkUtils.readLink(resource, "href");
     this.title = resource.getValueMap().get("title", String.class);
     this.target = AnchorTarget.lookup(resource);
     this.rel = resource.getValueMap().get("rel", String.class);
@@ -65,7 +67,7 @@ public class KestrosButtonImpl extends BaseSyntheticResource implements KestrosB
     this.ariaDescribedBy = resource.getValueMap().get("ariaDescribedBy", String.class);
     this.lang = resource.getValueMap().get("lang", String.class);
     this.disabled = resource.getValueMap().get("disabled", Boolean.FALSE);
-    if (StringUtils.isEmpty(href)) {
+    if (StringUtils.isEmpty(storedHref)) {
       throw new ComponentConfigurationException("Missing required property");
     }
   }
