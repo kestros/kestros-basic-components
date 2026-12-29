@@ -86,6 +86,43 @@ public class TableStaticDataSourceTest extends BaseDataSourceTest {
     assertEquals(1, dataSource.getRowElements().size());
   }
 
+  @Test
+  public void testGetHeaderElementsWhenHeadersHaveTheShortType() {
+    createChild("header-1", "kestros/commons/components/content/table-header");
+    createChild("header-2", KestrosTableHeader.RESOURCE_TYPE);
+    createChild("row-1", "kestros/commons/components/content/table-row");
+
+    assertEquals(2, dataSource.getHeaderElements().size());
+  }
+
+  @Test
+  public void testGetRowElementsWhenRowsHaveTheShortType() {
+    createChild("row-1", "kestros/commons/components/content/table-row");
+    createChild("row-2", KestrosTableRow.RESOURCE_TYPE);
+    createChild("header-1", "kestros/commons/components/content/table-header");
+
+    assertEquals(2, dataSource.getRowElements().size());
+  }
+
+  @Test
+  public void testGetElementsWhenTypesExtendTheHeaderAndRowTypes() {
+    context.create().resource("/apps/site/components/header", "sling:resourceSuperType",
+        "kestros/commons/components/content/table-header");
+    context.create().resource("/apps/site/components/row", "sling:resourceSuperType",
+        "kestros/commons/components/content/table-row");
+    createChild("header-1", "site/components/header");
+    createChild("row-1", "site/components/row");
+    createChild("row-2", "site/components/row");
+
+    assertEquals(1, dataSource.getHeaderElements().size());
+    assertEquals(2, dataSource.getRowElements().size());
+  }
+
+  private void createChild(final String name, final String resourceType) {
+    context.create().resource("/content/page/jcr:content/table/" + name, "sling:resourceType",
+        resourceType);
+  }
+
   // ---------------------------------------------------------------------------------------------
   // The container helpers on BaseContainerSlingModelDataSource: getChildren walks the child
   // elements and converts synthetic ones, getChildrenAsType filters by resource type and
