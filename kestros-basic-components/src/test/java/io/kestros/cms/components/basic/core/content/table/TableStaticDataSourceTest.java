@@ -118,6 +118,20 @@ public class TableStaticDataSourceTest extends BaseDataSourceTest {
     assertEquals(2, dataSource.getRowElements().size());
   }
 
+  @Test
+  public void testGetElementsSkipsChildrenOfOtherTypesWhenTypesAreShort() {
+    createChild("header-1", "kestros/commons/components/content/table-header");
+    createChild("row-1", "kestros/commons/components/content/table-row");
+    createChild("row-2", "kestros/commons/components/content/table-row");
+    createChild("cell-1", "kestros/commons/components/content/table-cell");
+    createChild("text-1", "kestros/commons/components/content/text");
+    context.create().resource("/content/page/jcr:content/table/plain", "jcr:primaryType",
+        "nt:unstructured");
+
+    assertEquals(1, dataSource.getHeaderElements().size());
+    assertEquals(2, dataSource.getRowElements().size());
+  }
+
   private void createChild(final String name, final String resourceType) {
     context.create().resource("/content/page/jcr:content/table/" + name, "sling:resourceType",
         resourceType);
