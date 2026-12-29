@@ -17,11 +17,6 @@ public class NavigationItemDataSourceComponent
 
   private List<KestrosNavigationItem> navigationItems;
 
-  @Override
-  public Boolean isActive() {
-    return null;
-  }
-
   @Nonnull
   @Override
   public List<KestrosNavigationItem> getNavigationItems() {

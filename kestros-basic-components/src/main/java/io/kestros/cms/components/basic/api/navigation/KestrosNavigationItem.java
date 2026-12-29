@@ -17,7 +17,25 @@ public interface KestrosNavigationItem extends KestrosLink, KestrosContainerElem
     return RESOURCE_TYPE;
   }
 
-  Boolean isActive();
+  /**
+   * Whether this item links to the page being requested, so a view can mark it as the current
+   * page (Bootstrap {@code active}, Bulma {@code is-active}). Only the item whose link is the
+   * requested page counts; an item for a section above it does not. Same rule as
+   * {@link KestrosTopNavigationItem#isActive()}.
+   *
+   * @return True when the item's href equals the current request URI.
+   */
+  @Nonnull
+  default Boolean isActive() {
+    if (getRequest() != null) {
+      String currentPath = getRequest().getRequestURI();
+      String linkPath = getHref();
+      if (linkPath != null && !linkPath.isBlank()) {
+        return linkPath.equals(currentPath);
+      }
+    }
+    return Boolean.FALSE;
+  }
 
   @Nonnull
   List<KestrosNavigationItem> getNavigationItems();
