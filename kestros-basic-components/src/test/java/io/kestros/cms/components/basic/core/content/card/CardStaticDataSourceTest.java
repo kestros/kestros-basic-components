@@ -315,7 +315,7 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
     context.request().setResource(resource);
     cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
 
-    assertEquals("/content/sites/site/other.html", cardStaticDataSource.getLinkHref());
+    assertNull(cardStaticDataSource.getLinkHref());
   }
 
   @Test

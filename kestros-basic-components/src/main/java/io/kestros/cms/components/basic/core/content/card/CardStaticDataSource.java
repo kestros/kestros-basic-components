@@ -44,10 +44,6 @@ public class CardStaticDataSource extends BaseContainerSlingModelDataSource impl
     if (StringUtils.isBlank(linkHref)) {
       linkHref = KestrosCard.super.getLinkHref();
     }
-    if (StringUtils.isBlank(linkHref)) {
-      // The Button Link of a card that has no button, because its Button Text is empty.
-      linkHref = getResource().getValueMap().get("href", String.class);
-    }
     return StringUtils.isBlank(linkHref) ? null : LinkUtils.getLink(linkHref);
   }
 
