@@ -78,8 +78,14 @@ public class CardStaticDataSource extends BaseContainerSlingModelDataSource impl
     Resource buttonGroupResource = getResource().getChild("buttonGroupElement");
     try {
       if (buttonGroupResource != null) {
-        return new KestrosButtonGroupImpl(buttonGroupResource,
+        KestrosButtonGroup storedGroup = new KestrosButtonGroupImpl(buttonGroupResource,
                 this, "buttonGroup", "buttonGroupElement");
+        for (KestrosButton button : storedGroup.getButtonsElements()) {
+          if (StringUtils.isNotBlank(button.getText())) {
+            return storedGroup;
+          }
+        }
+        return null;
       }
       // A link stored on the card without a button label would print an empty button.
       List<KestrosButton> buttons = new ArrayList<>();

@@ -230,6 +230,17 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
   }
 
   @Test
+  public void testGetButtonGroupElementWhenNoStoredButtonHasText() {
+    resource = context.create().resource("/content/card/static/card-stored-no-text", properties);
+    context.create().resource("/content/card/static/card-stored-no-text/buttonGroupElement/first",
+        "href", "/content/page");
+    context.request().setResource(resource);
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertNull(cardStaticDataSource.getButtonGroupElement());
+  }
+
+  @Test
   public void testGetButtonGroupElementWhenNoButtons() {
     cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
     assertNull(cardStaticDataSource.getButtonGroupElement());
