@@ -22,7 +22,7 @@ public class VideoEmbedYouTubeDataSource extends BaseSlingModelDataSource
 
   private static final Pattern YOUTUBE_URL_ID =
           Pattern.compile(
-                  "(?:youtu\\.be/|youtube\\.com/(?:watch\\?v=|embed/))([a-zA-Z0-9_-]{11})"
+                  "(?:youtu\\.be/|youtube\\.com/(?:watch\\?v=|embed/))([a-zA-Z0-9_-]{11,})"
           );
 
   // very conservative: any angle brackets = HTML
@@ -110,7 +110,7 @@ public class VideoEmbedYouTubeDataSource extends BaseSlingModelDataSource
   }
 
   /**
-   * Pulls the eleven-character video id out of whatever the author typed.
+   * Pulls the video id out of whatever the author typed, whole and unchanged.
    *
    * @param value Raw id, share link, embed link or watch URL.
    * @return The video id, or null when the value is blank or carries no id.
