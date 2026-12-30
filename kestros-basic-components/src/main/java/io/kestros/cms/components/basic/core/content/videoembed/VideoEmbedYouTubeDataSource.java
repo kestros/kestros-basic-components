@@ -20,9 +20,12 @@ public class VideoEmbedYouTubeDataSource extends BaseSlingModelDataSource
   private static final Pattern YOUTUBE_VIDEO_ID =
           Pattern.compile("^[a-zA-Z0-9_-]{11}$");
 
+  // embed/videoseries (a playlist) and embed/live_stream (a channel) hold a word, not a video id.
   private static final Pattern YOUTUBE_URL_ID =
           Pattern.compile(
-                  "(?:youtu\\.be/|youtube\\.com/(?:watch\\?v=|embed/))([a-zA-Z0-9_-]{11,})"
+                  "(?:youtu\\.be/|youtube\\.com/(?:watch\\?v=|embed/))"
+                  + "(?!(?:videoseries|live_stream)(?![a-zA-Z0-9_-]))"
+                  + "([a-zA-Z0-9_-]{11,})"
           );
 
   // very conservative: any angle brackets = HTML

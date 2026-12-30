@@ -220,4 +220,26 @@ public class VideoEmbedYouTubeDataSourceTest extends BaseDataSourceTest {
           .contains("src=\"https://www.youtube.com/embed/abcdefghijk?mute=1\""));
     }
   }
+
+  /** A playlist embed link names no video, though "videoseries" is as long as an id. */
+  @Test
+  public void testGetVideoEmbedCodeWhenTheLinkIsAPlaylistEmbed() {
+    final Map<String, Object> properties = new HashMap<>();
+    properties.put("youtubeVideo", "https://www.youtube.com/embed/videoseries?list=PLabcdefghijk");
+    assertNull(adaptWith(properties).getVideoEmbedCode());
+
+    properties.put("youtubeVideo", "https://www.youtube.com/embed/videoseries");
+    assertNull(adaptWith(properties).getVideoEmbedCode());
+  }
+
+  /** A channel's live stream link names no video, though "live_stream" is as long as an id. */
+  @Test
+  public void testGetVideoEmbedCodeWhenTheLinkIsALiveStreamEmbed() {
+    final Map<String, Object> properties = new HashMap<>();
+    properties.put("youtubeVideo", "https://www.youtube.com/embed/live_stream?channel=UCabcdefghijk");
+    assertNull(adaptWith(properties).getVideoEmbedCode());
+
+    properties.put("youtubeVideo", "https://www.youtube.com/embed/live_stream");
+    assertNull(adaptWith(properties).getVideoEmbedCode());
+  }
 }
