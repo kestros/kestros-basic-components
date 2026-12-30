@@ -44,6 +44,7 @@ public class CardDataSourceComponentTest extends BaseDataSourceComponentTest {
     registerAssetRetrievalService();
     properties.put("imagePath", "/content/assets/collection/asset-1");
     properties.put("href", "/some/path");
+    properties.put("text", "Button");
     resource = context.create().resource("/content/page/jcr:content/static/card-2", properties);
     context.request().setResource(resource);
     cardDataSourceComponent = context.request().adaptTo(CardDataSourceComponent.class);
@@ -166,6 +167,7 @@ public class CardDataSourceComponentTest extends BaseDataSourceComponentTest {
   @Test
   public void testGetButtonGroupElement() {
     properties.put("href", "/some/path");
+    properties.put("text", "Button");
     resource = context.create().resource("/content/page/jcr:content/static/card-2", properties);
     context.request().setResource(resource);
     cardDataSourceComponent = context.request().adaptTo(CardDataSourceComponent.class);
@@ -182,6 +184,7 @@ public class CardDataSourceComponentTest extends BaseDataSourceComponentTest {
   @Test
   public void testGetButtonGroup() {
     properties.put("href", "/some/path");
+    properties.put("text", "Button");
     resource = context.create().resource("/content/page/jcr:content/static/card-2", properties);
     context.request().setResource(resource);
     cardDataSourceComponent = context.request().adaptTo(CardDataSourceComponent.class);
