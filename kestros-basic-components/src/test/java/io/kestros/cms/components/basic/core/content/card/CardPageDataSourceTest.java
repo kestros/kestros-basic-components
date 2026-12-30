@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
+import io.kestros.cms.components.basic.api.content.KestrosButtonGroup;
 import io.kestros.cms.components.basic.api.content.KestrosImage;
 import io.kestros.cms.components.basic.core.BaseDataSourceTest;
 import java.util.HashMap;
@@ -143,7 +144,31 @@ public class CardPageDataSourceTest extends BaseDataSourceTest {
 
   @Test
   public void testGetButtonGroupElement() {
-    assertNotNull(cardPageDataSource.getButtonGroupElement());
+    properties.put("buttonLabel", "Read more");
+    final KestrosButtonGroup buttonGroup = adaptWith(properties, "card-button-label")
+        .getButtonGroupElement();
+
+    assertNotNull(buttonGroup);
+    assertEquals(1, buttonGroup.getButtonsElements().size());
+    assertEquals("Read more", buttonGroup.getButtonsElements().get(0).getText());
+    assertEquals("/content/page.html", buttonGroup.getButtonsElements().get(0).getHref());
+  }
+
+  /** A button with no text would print an empty link. */
+  @Test
+  public void testGetButtonGroupElementWhenThereIsNoButtonLabel() {
+    assertNotNull(cardPageDataSource.getPage());
+    assertNull(cardPageDataSource.getButtonGroupElement());
+    assertNull(cardPageDataSource.getButtonGroup());
+  }
+
+  @Test
+  public void testGetButtonGroupElementWhenTheButtonLabelIsBlank() {
+    properties.put("buttonLabel", " ");
+    final CardPageDataSource dataSource = adaptWith(properties, "card-blank-button-label");
+
+    assertNotNull(dataSource.getPage());
+    assertNull(dataSource.getButtonGroupElement());
   }
 
   @Test

@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
+import io.kestros.cms.components.basic.api.content.KestrosButtonGroup;
 import io.kestros.cms.components.basic.api.content.KestrosCard;
 import io.kestros.cms.components.basic.core.BaseDataSourceTest;
 import java.util.HashMap;
@@ -166,11 +167,77 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
   public void testGetButtonGroupElement() {
     cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
     properties.put("href", "/content/dam/image.jpg");
+    properties.put("text", "Button");
     resource = context.create().resource("/content/card/static/card2", properties);
     context.request().setResource(resource);
     cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
     assertEquals(1, cardStaticDataSource.getChildren().size());
     assertNotNull(cardStaticDataSource.getButtonGroupElement());
+  }
+
+  /** A button with no text would print an empty link. */
+  @Test
+  public void testGetButtonGroupElementWhenThereIsALinkButNoButtonText() {
+    properties.put("href", "/content/page");
+    resource = context.create().resource("/content/card/static/card-no-text", properties);
+    context.request().setResource(resource);
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertNull(cardStaticDataSource.getButtonGroupElement());
+    assertNull(cardStaticDataSource.getButtonGroup());
+    assertEquals(0, cardStaticDataSource.getChildren().size());
+  }
+
+  @Test
+  public void testGetButtonGroupElementWhenTheButtonTextIsBlank() {
+    properties.put("href", "/content/page");
+    properties.put("text", " ");
+    resource = context.create().resource("/content/card/static/card-blank-text", properties);
+    context.request().setResource(resource);
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertNull(cardStaticDataSource.getButtonGroupElement());
+  }
+
+  @Test
+  public void testGetButtonGroupElementKeepsTheTextAndLinkOfTheCard() {
+    properties.put("href", "/content/page");
+    properties.put("text", "Read more");
+    resource = context.create().resource("/content/card/static/card-text", properties);
+    context.request().setResource(resource);
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    final KestrosButtonGroup buttonGroup = cardStaticDataSource.getButtonGroupElement();
+    assertNotNull(buttonGroup);
+    assertEquals(1, buttonGroup.getButtonsElements().size());
+    assertEquals("Read more", buttonGroup.getButtonsElements().get(0).getText());
+    assertEquals("/content/page", buttonGroup.getButtonsElements().get(0).getHref());
+  }
+
+  /** Buttons stored in the card's own Button Group stay as they were authored. */
+  @Test
+  public void testGetButtonGroupElementKeepsAStoredButtonGroup() {
+    resource = context.create().resource("/content/card/static/card-stored-group", properties);
+    context.create().resource("/content/card/static/card-stored-group/buttonGroupElement/first",
+        "href", "/content/page");
+    context.create().resource("/content/card/static/card-stored-group/buttonGroupElement/second",
+        "href", "/content/other", "text", "Second");
+    context.request().setResource(resource);
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertNotNull(cardStaticDataSource.getButtonGroupElement());
+    assertEquals(2, cardStaticDataSource.getButtonGroupElement().getButtonsElements().size());
+  }
+
+  @Test
+  public void testGetButtonGroupElementWhenNoStoredButtonHasText() {
+    resource = context.create().resource("/content/card/static/card-stored-no-text", properties);
+    context.create().resource("/content/card/static/card-stored-no-text/buttonGroupElement/first",
+        "href", "/content/page");
+    context.request().setResource(resource);
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertNull(cardStaticDataSource.getButtonGroupElement());
   }
 
   @Test
@@ -185,6 +252,7 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
     cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
     setUpSampleCollection("/content/assets/collection");
     properties.put("href", "/content/dam/image.jpg");
+    properties.put("text", "Button");
     properties.put("imagePath", "/content/assets/collection/asset-1");
     resource = context.create().resource("/content/card/static/card2", properties);
     context.request().setResource(resource);
