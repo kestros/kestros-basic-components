@@ -3,11 +3,13 @@ package io.kestros.cms.components.basic.core.content.card;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.doReturn;
 
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
 import io.kestros.cms.components.basic.api.content.KestrosCard;
 import io.kestros.cms.components.basic.core.BaseDataSourceComponentTest;
 import io.kestros.commons.structuredslingmodels.utils.SlingModelUtils;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.sling.api.resource.Resource;
@@ -93,6 +95,34 @@ public class CardDataSourceComponentTest extends BaseDataSourceComponentTest {
   @Test
   public void testGetDescription() {
     assertEquals("Test Description", cardDataSourceComponent.getDescription());
+  }
+
+  // A card with a link of its own and no button: the button fallback has nothing to give.
+  @Test
+  public void testGetLinkHrefWhenTheCardHasALinkAndNoButton() {
+    properties.put("linkHref", "/content/page.html");
+    resource = context.create().resource("/content/page/jcr:content/static/card-link", properties);
+    context.request().setResource(resource);
+    cardDataSourceComponent = context.request().adaptTo(CardDataSourceComponent.class);
+
+    assertNull(cardDataSourceComponent.getPrimaryButton());
+    assertEquals("/content/page.html", cardDataSourceComponent.getLinkHref());
+  }
+
+  // Card with the Page source and no button text.
+  @Test
+  public void testGetLinkHrefFromThePageSource() throws ClassNotFoundException {
+    String classPath = CardPageDataSource.class.getName();
+    context.create().resource("/libs/kestros/commons/components/content/card/datasources/page-card",
+        Collections.singletonMap("classPath", classPath));
+    doReturn(CardPageDataSource.class).when(kestrosClassLoader).getClazz(classPath);
+    properties.put("kes:datasource", "page-card");
+    properties.put("pagePath", "/content/page");
+    resource = context.create().resource("/content/page/jcr:content/static/card-page", properties);
+    context.request().setResource(resource);
+    cardDataSourceComponent = context.request().adaptTo(CardDataSourceComponent.class);
+
+    assertEquals("/content/page.html", cardDataSourceComponent.getLinkHref());
   }
 
   @Test
