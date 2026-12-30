@@ -309,6 +309,30 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
   }
 
   @Test
+  public void testGetLinkHrefWhenTheCardAlsoHasAPicture() {
+    properties.put("text", "Read more");
+    properties.put("href", "/content/sites/site/other");
+    resource = context.create().resource("/content/card/static/card-picture-button", properties);
+    context.create().resource("/content/card/static/card-picture-button/imageElement",
+            "src", "/content/dam/image.jpg");
+    context.request().setResource(resource);
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertEquals("/content/sites/site/other.html", cardStaticDataSource.getLinkHref());
+  }
+
+  @Test
+  public void testGetLinkHrefWhenTheCardHasAButtonGroup() {
+    resource = context.create().resource("/content/card/static/card-button-group", properties);
+    context.create().resource("/content/card/static/card-button-group/buttonGroupElement/button",
+            "text", "Read more", "href", "/content/sites/site/other");
+    context.request().setResource(resource);
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertEquals("/content/sites/site/other.html", cardStaticDataSource.getLinkHref());
+  }
+
+  @Test
   public void testGetLinkHrefWhenTheButtonHasNoText() {
     properties.put("href", "/content/sites/site/other");
     resource = context.create().resource("/content/card/static/card-no-button-text", properties);

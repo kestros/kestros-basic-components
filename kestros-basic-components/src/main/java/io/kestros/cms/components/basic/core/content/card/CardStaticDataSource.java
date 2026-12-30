@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.resource.Resource;
+import org.apache.sling.api.resource.ValueMap;
 import org.apache.sling.models.annotations.Model;
 import org.apache.sling.models.annotations.Optional;
 import org.apache.sling.models.annotations.injectorspecific.OSGiService;
@@ -35,14 +36,20 @@ public class CardStaticDataSource extends BaseContainerSlingModelDataSource impl
   /**
    * Where the card's button leads. A card in a list is read back from a resource that carries where
    * the card leads. The Button Link field saves a page's path without its extension, so the path is
-   * returned as a link.
+   * returned as a link. A Button Link without a Button Text is not a button, so it leads nowhere.
    */
   @Nullable
   @Override
   public String getLinkHref() {
-    String linkHref = getResource().getValueMap().get("linkHref", String.class);
+    ValueMap properties = getResource().getValueMap();
+    String linkHref = properties.get("linkHref", String.class);
     if (StringUtils.isBlank(linkHref)) {
-      linkHref = KestrosCard.super.getLinkHref();
+      if (getResource().getChild("buttonGroupElement") != null) {
+        linkHref = KestrosCard.super.getLinkHref();
+      } else if (StringUtils.isNotBlank(properties.get("text", String.class))) {
+        // Read from the card itself: its picture is listed among its buttons, before the button.
+        linkHref = properties.get("href", String.class);
+      }
     }
     return StringUtils.isBlank(linkHref) ? null : LinkUtils.getLink(linkHref);
   }
