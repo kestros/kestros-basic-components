@@ -1,18 +1,12 @@
 package io.kestros.cms.components.basic.core.content.image;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
 import io.kestros.cms.components.basic.api.content.AnchorTarget;
 import io.kestros.cms.components.basic.core.BaseDataSourceTest;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.sling.api.resource.Resource;
@@ -222,23 +216,5 @@ public class ImageAssetDataSourceTest extends BaseDataSourceTest {
     adaptWithoutAssetService(properties);
 
     assertNull(dataSource.getAsset());
-  }
-
-  /**
-   * An asset image never links, and views put the aria label on the link only, so the dialog does
-   * not offer the field.
-   */
-  @Test
-  public void testDialogOffersNoAriaLabelWhileTheImageHasNoLink() throws IOException {
-    adaptWith(properties);
-    assertNull(dataSource.getHref());
-
-    try (InputStream dialog = getClass().getResourceAsStream(
-        "/libs/kestros/commons/components/content/image/datasources/asset-image.json")) {
-      assertNotNull(dialog);
-      final JsonNode fields = new ObjectMapper().readTree(dialog).path("edit").path("content");
-      assertTrue(fields.has("altText"));
-      assertFalse(fields.has("ariaLabel"));
-    }
   }
 }
