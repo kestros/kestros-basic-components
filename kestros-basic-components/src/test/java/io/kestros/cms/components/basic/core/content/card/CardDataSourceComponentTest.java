@@ -8,6 +8,7 @@ import static org.mockito.Mockito.doReturn;
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
 import io.kestros.cms.components.basic.api.content.KestrosCard;
 import io.kestros.cms.components.basic.core.BaseDataSourceComponentTest;
+import io.kestros.commons.structuredslingmodels.annotation.KestrosProperty;
 import io.kestros.commons.structuredslingmodels.utils.SlingModelUtils;
 import java.util.Collections;
 import java.util.HashMap;
@@ -122,6 +123,29 @@ public class CardDataSourceComponentTest extends BaseDataSourceComponentTest {
     cardDataSourceComponent = context.request().adaptTo(CardDataSourceComponent.class);
 
     assertEquals("/content/page.html", cardDataSourceComponent.getLinkHref());
+  }
+
+  /** Layouts read the card through this model, so the card's own link has to come out of it. */
+  @Test
+  public void testGetLinkHrefIsTheCardsOwnLink() {
+    properties.put("linkHref", "/content/sites/site/page");
+    resource = context.create().resource("/content/page/jcr:content/static/card-2", properties);
+    context.request().setResource(resource);
+    cardDataSourceComponent = context.request().adaptTo(CardDataSourceComponent.class);
+
+    assertEquals("/content/sites/site/page.html", cardDataSourceComponent.getLinkHref());
+  }
+
+  @Test
+  public void testGetLinkHrefIsDocumentedAsDependingOnTheLayout() throws NoSuchMethodException {
+    for (Class<?> model : new Class<?>[]{KestrosCard.class, CardDataSourceComponent.class}) {
+      KestrosProperty property = model.getMethod("getLinkHref")
+          .getAnnotation(KestrosProperty.class);
+
+      assertNotNull(model.getSimpleName(), property);
+      assertEquals("linkHref", property.jcrPropertyName());
+      assertEquals("The link only works when the card's layout uses it.", property.description());
+    }
   }
 
   @Test

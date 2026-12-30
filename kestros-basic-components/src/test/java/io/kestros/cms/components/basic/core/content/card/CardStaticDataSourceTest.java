@@ -297,8 +297,13 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
   }
 
   private CardStaticDataSource cardWithButton(String name, String href) {
-    properties.put("text", "Read more");
-    properties.put("href", href);
+    return cardWith(name, "text", "Read more", "href", href);
+  }
+
+  private CardStaticDataSource cardWith(String name, String... namesAndValues) {
+    for (int i = 0; i < namesAndValues.length; i += 2) {
+      properties.put(namesAndValues[i], namesAndValues[i + 1]);
+    }
     resource = context.create().resource("/content/card/static/" + name, properties);
     context.request().setResource(resource);
     return context.request().adaptTo(CardStaticDataSource.class);
@@ -347,10 +352,40 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
     assertNull(cardStaticDataSource.getLinkHref());
   }
 
+  /** The Link field saves a page's path without its extension. */
+  @Test
+  public void testGetLinkHrefIsTheCardsLinkWithoutAButton() {
+    cardStaticDataSource = cardWith("card-link", "linkHref", "/content/sites/site/page");
+
+    assertNull(cardStaticDataSource.getPrimaryButton());
+    assertEquals("/content/sites/site/page.html", cardStaticDataSource.getLinkHref());
+  }
+
+  @Test
+  public void testGetLinkHrefIsTheCardsLinkRatherThanItsButtons() {
+    cardStaticDataSource = cardWith("card-link-and-button",
+            "linkHref", "/content/sites/site/page",
+            "text", "Read more",
+            "href", "/content/sites/site/other");
+
+    assertEquals("/content/sites/site/page.html", cardStaticDataSource.getLinkHref());
+    assertEquals("/content/sites/site/other", cardStaticDataSource.getPrimaryButton().getHref());
+  }
+
+  @Test
+  public void testGetLinkHrefIsTheButtonsWhenTheCardHasNoLink() {
+    assertEquals("/content/sites/site/other.html", cardWith("card-button",
+            "text", "Read more", "href", "/content/sites/site/other").getLinkHref());
+    assertEquals("/content/sites/site/other.html", cardWith("card-blank-link",
+            "linkHref", "").getLinkHref());
+  }
+
   @Test
   public void testGetLinkHrefKeepsAnExternalLink() {
     assertEquals("https://example.com/page",
             cardWithButton("card-external-button", "https://example.com/page").getLinkHref());
+    assertEquals("https://example.com/page",
+            cardWith("card-external-link", "linkHref", "https://example.com/page").getLinkHref());
   }
 
   @Test

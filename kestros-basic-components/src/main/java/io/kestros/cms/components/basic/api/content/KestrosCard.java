@@ -3,6 +3,7 @@ package io.kestros.cms.components.basic.api.content;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.kestros.cms.components.basic.api.KestrosBasicComponentElement;
 import io.kestros.cms.components.basic.api.KestrosContainerElement;
+import io.kestros.commons.structuredslingmodels.annotation.KestrosProperty;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -108,14 +109,19 @@ public interface KestrosCard extends KestrosContainerElement {
   }
 
   /**
-   * Where the card leads. Layouts use this to link the card's title or image. A card made from a
-   * page leads to that page; any other card leads where its first button does.
+   * Where the card leads. Layouts use this to link the card's title or image, and a layout may
+   * leave it out. A card with a Link of its own leads there, a card made from a page leads to that
+   * page, and any other card leads where its first button does.
    *
    * <p>Not called {@code href}: the name is written onto the card's resource, and a button group
    * reads an {@code href} there as a button of its own.
    *
    * @return Where the card leads, or null when it leads nowhere.
    */
+  @KestrosProperty(jcrPropertyName = "linkHref",
+          defaultValue = "(empty)",
+          description = "The link only works when the card's layout uses it.",
+          configurable = true)
   @Nullable
   default String getLinkHref() {
     final KestrosButton primaryButton = getPrimaryButton();
