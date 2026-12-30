@@ -291,6 +291,44 @@ public class CardStaticDataSourceTest extends BaseDataSourceTest {
     assertNotNull(cardStaticDataSource.getRequestAttributes());
   }
 
+  private CardStaticDataSource cardWithButton(String name, String href) {
+    properties.put("text", "Read more");
+    properties.put("href", href);
+    resource = context.create().resource("/content/card/static/" + name, properties);
+    context.request().setResource(resource);
+    return context.request().adaptTo(CardStaticDataSource.class);
+  }
+
+  /** The Button Link field saves a page's path without its extension. */
+  @Test
+  public void testGetLinkHrefAddsTheExtensionToAPagePath() {
+    cardStaticDataSource = cardWithButton("card-page-button", "/content/sites/site/other");
+
+    assertEquals("/content/sites/site/other.html", cardStaticDataSource.getLinkHref());
+    assertEquals("/content/sites/site/other", cardStaticDataSource.getPrimaryButton().getHref());
+  }
+
+  @Test
+  public void testGetLinkHrefWhenTheButtonHasNoText() {
+    properties.put("href", "/content/sites/site/other");
+    resource = context.create().resource("/content/card/static/card-no-button-text", properties);
+    context.request().setResource(resource);
+    cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);
+
+    assertEquals("/content/sites/site/other.html", cardStaticDataSource.getLinkHref());
+  }
+
+  @Test
+  public void testGetLinkHrefKeepsAnExternalLink() {
+    assertEquals("https://example.com/page",
+            cardWithButton("card-external-button", "https://example.com/page").getLinkHref());
+  }
+
+  @Test
+  public void testGetLinkHrefWhenTheButtonHasAnEmptyLink() {
+    assertNull(cardWithButton("card-empty-button-link", "").getLinkHref());
+  }
+
   @Test
   public void testGetLinkHrefWhenTheCardLeadsNowhere() {
     cardStaticDataSource = context.request().adaptTo(CardStaticDataSource.class);

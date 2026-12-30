@@ -7,6 +7,7 @@ import io.kestros.cms.components.basic.api.content.KestrosHeading;
 import io.kestros.cms.components.basic.api.content.KestrosImage;
 import io.kestros.cms.components.basic.api.exceptions.ComponentConfigurationException;
 import io.kestros.cms.components.basic.core.BaseContainerSlingModelDataSource;
+import io.kestros.cms.components.basic.core.LinkUtils;
 import io.kestros.cms.components.basic.core.content.buttongroup.KestrosButtonGroupImpl;
 import io.kestros.cms.components.basic.core.content.heading.KestrosHeadingImpl;
 import io.kestros.cms.components.basic.core.content.image.KestrosImageImpl;
@@ -32,13 +33,22 @@ public class CardStaticDataSource extends BaseContainerSlingModelDataSource impl
   }
 
   /**
-   * A card in a list is read back from a resource that carries where the card leads.
+   * Where the card's button leads. A card in a list is read back from a resource that carries where
+   * the card leads. The Button Link field saves a page's path without its extension, so the path is
+   * returned as a link.
    */
   @Nullable
   @Override
   public String getLinkHref() {
-    final String linkHref = getResource().getValueMap().get("linkHref", String.class);
-    return StringUtils.isNotBlank(linkHref) ? linkHref : KestrosCard.super.getLinkHref();
+    String linkHref = getResource().getValueMap().get("linkHref", String.class);
+    if (StringUtils.isBlank(linkHref)) {
+      linkHref = KestrosCard.super.getLinkHref();
+    }
+    if (StringUtils.isBlank(linkHref)) {
+      // The Button Link of a card that has no button, because its Button Text is empty.
+      linkHref = getResource().getValueMap().get("href", String.class);
+    }
+    return StringUtils.isBlank(linkHref) ? null : LinkUtils.getLink(linkHref);
   }
 
   @Nullable
