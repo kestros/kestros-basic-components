@@ -14,6 +14,7 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import io.kestros.cms.assets.api.exceptions.AssetCollectionRetrievalException;
 import io.kestros.cms.assets.api.services.AssetRetrievalService;
+import io.kestros.cms.components.basic.api.content.KestrosButtonGroup;
 import io.kestros.cms.components.basic.api.content.KestrosImage;
 import io.kestros.cms.components.basic.core.BaseDataSourceTest;
 import io.kestros.cms.uiframeworks.api.exceptions.UiFrameworkRetrievalException;
@@ -157,7 +158,31 @@ public class CardPageDataSourceTest extends BaseDataSourceTest {
 
   @Test
   public void testGetButtonGroupElement() {
-    assertNotNull(cardPageDataSource.getButtonGroupElement());
+    properties.put("buttonLabel", "Read more");
+    final KestrosButtonGroup buttonGroup = adaptWith(properties, "card-button-label")
+        .getButtonGroupElement();
+
+    assertNotNull(buttonGroup);
+    assertEquals(1, buttonGroup.getButtonsElements().size());
+    assertEquals("Read more", buttonGroup.getButtonsElements().get(0).getText());
+    assertEquals("/content/page.html", buttonGroup.getButtonsElements().get(0).getHref());
+  }
+
+  /** A button with no text would print an empty link. */
+  @Test
+  public void testGetButtonGroupElementWhenThereIsNoButtonLabel() {
+    assertNotNull(cardPageDataSource.getPage());
+    assertNull(cardPageDataSource.getButtonGroupElement());
+    assertNull(cardPageDataSource.getButtonGroup());
+  }
+
+  @Test
+  public void testGetButtonGroupElementWhenTheButtonLabelIsBlank() {
+    properties.put("buttonLabel", " ");
+    final CardPageDataSource dataSource = adaptWith(properties, "card-blank-button-label");
+
+    assertNotNull(dataSource.getPage());
+    assertNull(dataSource.getButtonGroupElement());
   }
 
   @Test
@@ -301,5 +326,15 @@ public class CardPageDataSourceTest extends BaseDataSourceTest {
     assertEquals(1, warnings.size());
     assertFalse(warnings.get(0).contains("\r"));
     assertFalse(warnings.get(0).contains("\n"));
+  }
+
+  @Test
+  public void testGetLinkHrefIsThePageWithoutAButtonLabel() {
+    assertEquals(cardPageDataSource.getPage().getPath() + ".html", cardPageDataSource.getLinkHref());
+  }
+
+  @Test
+  public void testGetLinkHrefWhenThereIsNoPage() {
+    assertNull(adaptWith(new HashMap<>(), "card-no-page-href").getLinkHref());
   }
 }
