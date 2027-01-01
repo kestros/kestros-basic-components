@@ -23,9 +23,7 @@ public class SectionStaticDataSource extends BaseContainerSlingModelDataSource
 
   /**
    * The section's background image path. The Section dialog saves it as {@code backgroundImagePath},
-   * which is read first; {@code backgroundImage} is still read because existing content uses it
-   * (basic-components-sample's section page). Reading only {@code backgroundImage} made the
-   * dialog's Background Image field do nothing (#2754).
+   * which is read first; {@code backgroundImage} is still read because existing content uses it.
    *
    * @return The authored background image path, or null when neither property is set.
    */

@@ -12,9 +12,8 @@ import org.junit.Test;
 
 /**
  * The Section dialog saves its Background Image as {@code backgroundImagePath}; the data source
- * read only {@code backgroundImage}, so the field did nothing (#2754). Existing content uses both
- * names (northstar-financial's hero uses backgroundImagePath, basic-components-sample's section
- * page uses backgroundImage), so both are read, the dialog's first.
+ * read only {@code backgroundImage}, so the field did nothing (#2855). Existing content uses both
+ * names, so both are read, the dialog's first.
  */
 public class SectionStaticDataSourceTest extends BaseDataSourceTest {
 
@@ -48,28 +47,44 @@ public class SectionStaticDataSourceTest extends BaseDataSourceTest {
     properties.put("backgroundImagePath", "/content/assets/dialog.png");
 
     assertEquals("/content/assets/dialog.png",
-            sectionAt("/content/section/dialog").getBackgroundImage());
+        sectionAt("/content/section/dialog").getBackgroundImage());
   }
 
   @Test
   public void testGetBackgroundImageStillReadsExistingBackgroundImageContent() {
-    properties.put("backgroundImage", "/content/assets/legacy.png");
+    properties.put("backgroundImage", "/content/assets/existing.png");
 
-    assertEquals("/content/assets/legacy.png",
-            sectionAt("/content/section/legacy").getBackgroundImage());
+    assertEquals("/content/assets/existing.png",
+        sectionAt("/content/section/existing").getBackgroundImage());
   }
 
   @Test
   public void testGetBackgroundImagePrefersTheDialogsProperty() {
     properties.put("backgroundImagePath", "/content/assets/dialog.png");
-    properties.put("backgroundImage", "/content/assets/legacy.png");
+    properties.put("backgroundImage", "/content/assets/existing.png");
 
     assertEquals("/content/assets/dialog.png",
-            sectionAt("/content/section/both").getBackgroundImage());
+        sectionAt("/content/section/both").getBackgroundImage());
   }
 
   @Test
   public void testGetBackgroundImageIsNullWhenNeitherIsSet() {
     assertNull(sectionAt("/content/section/none").getBackgroundImage());
+  }
+
+  @Test
+  public void testGetBackgroundImageIsNullWhenTheDialogsPropertyIsEmpty() {
+    properties.put("backgroundImagePath", "");
+
+    assertNull(sectionAt("/content/section/empty").getBackgroundImage());
+  }
+
+  @Test
+  public void testGetBackgroundImageReadsExistingContentWhenTheDialogsPropertyIsEmpty() {
+    properties.put("backgroundImagePath", "");
+    properties.put("backgroundImage", "/content/assets/existing.png");
+
+    assertEquals("/content/assets/existing.png",
+        sectionAt("/content/section/empty-dialog").getBackgroundImage());
   }
 }
