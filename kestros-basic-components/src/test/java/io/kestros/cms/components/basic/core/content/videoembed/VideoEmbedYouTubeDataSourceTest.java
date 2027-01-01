@@ -159,9 +159,36 @@ public class VideoEmbedYouTubeDataSourceTest extends BaseDataSourceTest {
   public void testGetVideoEmbedCodeAppendsAllowFullscreen() {
     final Map<String, Object> properties = new HashMap<>();
     properties.put("youtubeVideo", "abcdefghijk");
-    properties.put("allowFullscreen", true);
+    properties.put("allowFullScreen", true);
 
-    assertTrue(adaptWith(properties).getVideoEmbedCode().contains("allowfullscreen"));
+    final String embedCode = adaptWith(properties).getVideoEmbedCode();
+    assertTrue(embedCode.contains(" allowfullscreen "));
+    assertTrue(embedCode.contains("picture-in-picture; fullscreen\""));
+  }
+
+  /** #2754: Allow Full Screen off must take fullscreen out of the allow list too. */
+  @Test
+  public void testGetVideoEmbedCodeWhenFullscreenIsNotAllowed() {
+    final Map<String, Object> properties = new HashMap<>();
+    properties.put("youtubeVideo", "abcdefghijk");
+    properties.put("allowFullScreen", false);
+
+    final String embedCode = adaptWith(properties).getVideoEmbedCode();
+    assertFalse(embedCode.contains("allowfullscreen"));
+    assertFalse(embedCode.contains("fullscreen"));
+    assertTrue(embedCode.contains("allow=\"accelerometer; autoplay; clipboard-write; "
+        + "encrypted-media; gyroscope; picture-in-picture\""));
+  }
+
+  /** With the field never saved, the embed keeps allowing fullscreen as before. */
+  @Test
+  public void testGetVideoEmbedCodeAllowsFullscreenByDefault() {
+    final Map<String, Object> properties = new HashMap<>();
+    properties.put("youtubeVideo", "abcdefghijk");
+
+    final String embedCode = adaptWith(properties).getVideoEmbedCode();
+    assertTrue(embedCode.contains(" allowfullscreen "));
+    assertTrue(embedCode.contains("picture-in-picture; fullscreen\""));
   }
 
   @Test

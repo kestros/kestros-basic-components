@@ -26,7 +26,7 @@
       "readMoreText": {
         "jcr:primaryType": "nt:unstructured",
         "sling:resourceType": "kestros/cms2/fields/general/textfield",
-        "label": "Text",
+        "label": "Button Text",
         "name": "readMoreText",
         "autofocus": false
       },
