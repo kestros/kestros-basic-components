@@ -37,9 +37,10 @@ public class CardStaticDataSource extends BaseContainerSlingModelDataSource impl
   }
 
   /**
-   * Where the card's button leads. A card in a list is read back from a resource that carries where
-   * the card leads. The Button Link field saves a page's path without its extension, so the path is
-   * returned as a link. A Button Link without a Button Text is not a button, so it leads nowhere.
+   * The card's own Link, or where its button leads when it has none. A card in a list is read back
+   * from a resource that carries where the card leads. The Link and Button Link fields save a page's
+   * path without its extension, so both are returned as links. A Button Link without a Button Text is
+   * not a button, so it leads nowhere.
    */
   @Nullable
   @Override

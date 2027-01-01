@@ -6,6 +6,7 @@ import io.kestros.cms.components.basic.api.content.KestrosCard;
 import io.kestros.cms.components.basic.api.content.KestrosHeading;
 import io.kestros.cms.components.basic.api.content.KestrosImage;
 import io.kestros.cms.components.basic.core.BaseContainerDataSourceComponent;
+import io.kestros.commons.structuredslingmodels.annotation.KestrosProperty;
 import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -41,6 +42,10 @@ public class CardDataSourceComponent extends
     return description;
   }
 
+  @KestrosProperty(jcrPropertyName = "linkHref",
+          defaultValue = "(empty)",
+          description = "The link only works when the card's layout uses it.",
+          configurable = true)
   @Nullable
   @Override
   public String getLinkHref() {
