@@ -36,6 +36,12 @@ public class TopNavigationDataSourceComponent
 
   @Nullable
   @Override
+  public String getBrandHref() {
+    return getComponentData().getBrandHref();
+  }
+
+  @Nullable
+  @Override
   public KestrosImage getImageElement() {
       if (logo == null) {
       logo = getComponentData().getImageElement();

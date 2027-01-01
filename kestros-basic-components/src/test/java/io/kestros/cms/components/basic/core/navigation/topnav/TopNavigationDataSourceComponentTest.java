@@ -31,6 +31,8 @@ public class TopNavigationDataSourceComponentTest extends BaseDataSourceComponen
 
     properties.put("sling:resourceType", KestrosTopNavigation.RESOURCE_TYPE);
     properties.put("kes:datasource", "default");
+    properties.put("brandName", "Brand");
+    properties.put("brandHref", "/content/sites/page");
 
     resource = context.create().resource("/content/sites/page/child-3/jcr:content/top-nav",
         properties);
@@ -66,6 +68,25 @@ public class TopNavigationDataSourceComponentTest extends BaseDataSourceComponen
     assertNotNull(navNoChildren.toSyntheticResource(context.resourceResolver(), "/test"));
     assertEquals("/synthetics/test/top-nav-no-children",
         navNoChildren.toSyntheticResource(context.resourceResolver(), "/test").getPath());
+  }
+
+  @Test
+  public void testGetBrandHref() {
+    assertEquals("Brand", topNavigation.getBrandName());
+    assertEquals("/content/sites/page", topNavigation.getBrandHref());
+  }
+
+  @Test
+  public void testGetBrandHrefWhenNotSet() {
+    Map<String, Object> navProps = new HashMap<>();
+    navProps.put("sling:resourceType", KestrosTopNavigation.RESOURCE_TYPE);
+    navProps.put("kes:datasource", "default");
+    Resource navResource = context.create().resource(
+        "/content/sites/page/child-3/jcr:content/top-nav-no-href", navProps);
+    context.request().setResource(navResource);
+    TopNavigationDataSourceComponent nav = context.request().adaptTo(
+        TopNavigationDataSourceComponent.class);
+    assertNull(nav.getBrandHref());
   }
 
   @Test

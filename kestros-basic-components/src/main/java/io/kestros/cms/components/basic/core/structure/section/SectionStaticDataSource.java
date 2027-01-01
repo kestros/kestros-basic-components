@@ -44,4 +44,15 @@ public class SectionStaticDataSource extends BaseContainerSlingModelDataSource
   public List<KestrosBasicComponentElement> getChildElements() {
     return List.of();
   }
+
+  @Override
+  public boolean isParallax() {
+    return getResource().getValueMap().get("parallax", false);
+  }
+
+  @Nullable
+  @Override
+  public String getParallaxSpeed() {
+    return getResource().getValueMap().get("parallaxSpeed", String.class);
+  }
 }
