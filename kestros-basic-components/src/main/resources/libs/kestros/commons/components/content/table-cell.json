@@ -10,6 +10,7 @@
   "unwrap": true,
   "tableElement": true,
   "kes:allowedComponents": [
+    "!*content/table",
     "group:Content Components"
   ]
 }

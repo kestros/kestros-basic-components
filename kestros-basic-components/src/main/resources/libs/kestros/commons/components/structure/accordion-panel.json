@@ -8,6 +8,7 @@
   "container": true,
   "kes:allowedComponents": [
     "!group:.hidden",
+    "!group:Navigation Components",
     "!*accordion-panel*",
     "*"
   ],
