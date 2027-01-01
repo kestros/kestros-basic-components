@@ -193,4 +193,53 @@ public class VideoEmbedYouTubeDataSourceTest extends BaseDataSourceTest {
 
     assertNull(adaptWith(properties).getVideoEmbedCode());
   }
+
+  /** Every link form the input check accepts gives the id alone, so Mute can follow it. */
+  @Test
+  public void testGetVideoEmbedCodeFromEveryAcceptedLinkForm() {
+    final String[] inputs = {
+        "abcdefghijk",
+        "  abcdefghijk ",
+        " https://youtu.be/abcdefghijk ",
+        "https://youtu.be/abcdefghijk?si=Zz9_aB-c",
+        "https://youtu.be/abcdefghijk?t=30",
+        "https://www.youtube.com/embed/abcdefghijk",
+        "https://www.youtube.com/embed/abcdefghijk?start=30&rel=0",
+        "https://www.youtube.com/watch?v=abcdefghijk",
+        "https://www.youtube.com/watch?v=abcdefghijk&t=30s",
+        "https://www.youtube.com/watch?v=abcdefghijk#comments"};
+
+    for (final String input : inputs) {
+      final Map<String, Object> properties = new HashMap<>();
+      properties.put("youtubeVideo", input);
+      assertTrue(input, adaptWith(properties).getVideoEmbedCode()
+          .contains("src=\"https://www.youtube.com/embed/abcdefghijk\""));
+
+      properties.put("mute", true);
+      assertTrue(input, adaptWith(properties).getVideoEmbedCode()
+          .contains("src=\"https://www.youtube.com/embed/abcdefghijk?mute=1\""));
+    }
+  }
+
+  /** A playlist embed link names no video, though "videoseries" is as long as an id. */
+  @Test
+  public void testGetVideoEmbedCodeWhenTheLinkIsAPlaylistEmbed() {
+    final Map<String, Object> properties = new HashMap<>();
+    properties.put("youtubeVideo", "https://www.youtube.com/embed/videoseries?list=PLabcdefghijk");
+    assertNull(adaptWith(properties).getVideoEmbedCode());
+
+    properties.put("youtubeVideo", "https://www.youtube.com/embed/videoseries");
+    assertNull(adaptWith(properties).getVideoEmbedCode());
+  }
+
+  /** A channel's live stream link names no video, though "live_stream" is as long as an id. */
+  @Test
+  public void testGetVideoEmbedCodeWhenTheLinkIsALiveStreamEmbed() {
+    final Map<String, Object> properties = new HashMap<>();
+    properties.put("youtubeVideo", "https://www.youtube.com/embed/live_stream?channel=UCabcdefghijk");
+    assertNull(adaptWith(properties).getVideoEmbedCode());
+
+    properties.put("youtubeVideo", "https://www.youtube.com/embed/live_stream");
+    assertNull(adaptWith(properties).getVideoEmbedCode());
+  }
 }

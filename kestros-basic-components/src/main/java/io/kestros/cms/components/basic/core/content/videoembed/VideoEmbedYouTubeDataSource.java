@@ -20,9 +20,12 @@ public class VideoEmbedYouTubeDataSource extends BaseSlingModelDataSource
   private static final Pattern YOUTUBE_VIDEO_ID =
           Pattern.compile("^[a-zA-Z0-9_-]{11}$");
 
+  // embed/videoseries (a playlist) and embed/live_stream (a channel) hold a word, not a video id.
   private static final Pattern YOUTUBE_URL_ID =
           Pattern.compile(
-                  "(?:youtu\\.be/|youtube\\.com/(?:watch\\?v=|embed/))([a-zA-Z0-9_-]{11})"
+                  "(?:youtu\\.be/|youtube\\.com/(?:watch\\?v=|embed/))"
+                  + "(?!(?:videoseries|live_stream)(?![a-zA-Z0-9_-]))"
+                  + "([a-zA-Z0-9_-]{11,})"
           );
 
   // very conservative: any angle brackets = HTML
@@ -110,31 +113,20 @@ public class VideoEmbedYouTubeDataSource extends BaseSlingModelDataSource
   }
 
   /**
-   * Pulls the eleven-character video id out of whatever the author typed.
+   * Pulls the video id out of whatever the author typed, whole and unchanged.
    *
-   * @param value Raw id, share link or watch URL.
+   * @param value Raw id, share link, embed link or watch URL.
    * @return The video id, or null when the value is blank or carries no id.
    */
   @Nullable
   private String extractVideoId(@Nullable String value) {
-    if (StringUtils.isBlank(value)) {
-      return null;
+    String trimmed = StringUtils.trimToEmpty(value);
+    if (YOUTUBE_VIDEO_ID.matcher(trimmed).matches()) {
+      return trimmed;
     }
 
-    if (!value.contains("youtube") && !value.contains("youtu.be")) {
-      return value;
-    }
-
-    if (value.contains("youtu.be/")) {
-      return value.substring(value.lastIndexOf('/') + 1);
-    }
-
-    int index = value.indexOf("v=");
-    if (index != -1) {
-      return value.substring(index + 2).split("&")[0];
-    }
-
-    return null;
+    Matcher matcher = YOUTUBE_URL_ID.matcher(trimmed);
+    return matcher.find() ? matcher.group(1) : null;
   }
 
 }
