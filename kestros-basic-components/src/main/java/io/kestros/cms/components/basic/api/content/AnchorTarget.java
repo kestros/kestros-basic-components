@@ -1,5 +1,6 @@
 package io.kestros.cms.components.basic.api.content;
 
+import com.fasterxml.jackson.annotation.JsonValue;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -106,11 +107,13 @@ public enum AnchorTarget {
   }
 
   /**
-   * Gets the string value of the target.
+   * Gets the string value of the target. An element built in code stores its target as this value,
+   * so the component that reads it back finds the same target.
    *
    * @return The target value.
    */
   @Nonnull
+  @JsonValue
   public String getTargetValue() {
     return targetValue;
   }

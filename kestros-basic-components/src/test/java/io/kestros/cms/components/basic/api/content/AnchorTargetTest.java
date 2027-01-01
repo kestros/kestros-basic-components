@@ -2,6 +2,7 @@ package io.kestros.cms.components.basic.api.content;
 
 import static org.junit.Assert.assertEquals;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.sling.testing.mock.sling.junit.SlingContext;
@@ -91,5 +92,24 @@ public class AnchorTargetTest {
   public void testValueOf() {
     assertEquals(AnchorTarget.NEW_WINDOW, AnchorTarget.valueOf("NEW_WINDOW"));
     assertEquals(2, AnchorTarget.values().length);
+  }
+
+  @Test
+  public void testStoredAsItsHtmlValue() {
+    final ObjectMapper objectMapper = new ObjectMapper();
+
+    assertEquals("_blank", objectMapper.convertValue(AnchorTarget.NEW_WINDOW, String.class));
+    assertEquals("_self", objectMapper.convertValue(AnchorTarget.SAME_WINDOW, String.class));
+  }
+
+  @Test
+  public void testLookupByResourceWhenTheTargetIsTheSameWindowAndOpenInNewTabIsSet() {
+    final Map<String, Object> properties = new HashMap<>();
+    properties.put("target", "_self");
+    properties.put("openInNewTab", true);
+    context.create().resource("/content/link-both", properties);
+
+    assertEquals(AnchorTarget.NEW_WINDOW,
+        AnchorTarget.lookup(context.resourceResolver().getResource("/content/link-both")));
   }
 }
